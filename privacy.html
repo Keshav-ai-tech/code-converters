@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - DevTools Hub Converters</title>
+    <meta name="description"
+        content="Privacy Policy for DevTools Hub. Learn how we handle your converting data locally.">
+
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Full-Width Centered Layout Styling -->
+    <style>
+        .main-content {
+            margin: 0 auto !important;
+            max-width: 960px !important;
+            float: none !important;
+            padding: 40px 24px !important;
+        }
+        .app-layout {
+            margin-top: var(--header-height);
+            display: block; /* Disables flex layouts that expect sidebars */
+        }
+        .policy-card {
+            background-color: var(--color-bg-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-md);
+            padding: 32px;
+            margin-top: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+        .policy-section {
+            margin-bottom: 32px;
+        }
+        .policy-section h3 {
+            font-size: 1.3rem;
+            color: var(--color-text-main);
+            margin-bottom: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .policy-section h3 i {
+            color: var(--color-primary);
+        }
+        .policy-section p {
+            color: var(--color-text-muted);
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+        .policy-section ul {
+            padding-left: 20px;
+            list-style-type: disc;
+            margin-bottom: 16px;
+        }
+        .policy-section li {
+            color: var(--color-text-muted);
+            line-height: 1.7;
+            margin-bottom: 8px;
+        }
+        .highlight-box {
+            background-color: var(--color-primary-light);
+            border-left: 4px solid var(--color-primary);
+            padding: 16px 20px;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 24px;
+        }
+        .highlight-box p {
+            margin-bottom: 0;
+            font-weight: 500;
+            color: var(--color-text-main);
+        }
+        [data-theme="dark"] .highlight-box p {
+            color: var(--color-primary);
+        }
+    </style>
+
+    <!-- Prevent FOUC -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            <div class="brand">
+                <a href="index.html" class="brand-link"
+                    style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="hero-bg-glow"></div>
+            <div class="content-header" style="margin-bottom: 24px;">
+                <div class="header-text-container">
+                    <h1 class="text-gradient">Privacy Policy</h1>
+                    <p class="subtitle">Last updated: June 12, 2026</p>
+                </div>
+            </div>
+
+            <div class="policy-card">
+                <div class="highlight-box">
+                    <p>🔒 Security Summary: This platform operates entirely on the client-side. Your source code, configurations, logs, or payload inputs are never transmitted to any external server.</p>
+                </div>
+
+                <div class="policy-section">
+                    <h3><i class="ph ph-shield-check"></i> 1. Introduction</h3>
+                    <p>Welcome to DevTools Hub. We are committed to maintaining the highest standard of privacy and data security. This Privacy Policy details the terms, scope, and practices of data handling when utilizing our suite of code converters, translators, and syntax wrappers. By accessing this site, you agree to the terms outlined below.</p>
+                </div>
+
+                <div class="policy-section">
+                    <h3><i class="ph ph-cpu"></i> 2. 100% Local Processing (Client-Side)</h3>
+                    <p>Unlike traditional web services that process your inputs on a centralized server, all DevTools Hub code converters run locally inside your browser sandbox via JavaScript:</p>
+                    <ul>
+                        <li><strong>No Server Uploads:</strong> When you convert JSON to YAML, XML to CSV, HTML to JSX, or JSON to Go, it is processed locally on your machine. No web request carrying your payload is ever sent out.</li>
+                        <li><strong>Offline Capability:</strong> Once loaded, the tools can work completely offline, allowing you to convert code without any internet connectivity.</li>
+                        <li><strong>Proprietary Code Protection:</strong> Because your data never leaves your environment, DevTools Hub is safe to use for sensitive corporate configurations, proprietary databases, and production codes.</li>
+                    </ul>
+                </div>
+
+                <div class="policy-section">
+                    <h3><i class="ph ph-database-slash"></i> 3. Exclusions from Data Collection</h3>
+                    <p>We do not collect, store, share, or monetize any data inputted into our tools. Specifically:</p>
+                    <ul>
+                        <li>We do not log inputs or outputs from the code editor panels.</li>
+                        <li>We do not record your IP address alongside tool usages.</li>
+                        <li>We do not deploy session trackers, keystroke recorders, or user behavior analytics tools.</li>
+                    </ul>
+                </div>
+
+                <div class="policy-section">
+                    <h3><i class="ph ph-gear"></i> 4. Local Browser Storage</h3>
+                    <p>Our application utilizes the browser's <code>localStorage</code> API solely to store configurations aimed at improving your layout preference:</p>
+                    <ul>
+                        <li><strong>Theme Setting:</strong> Remembers your light or dark mode setting (stored as <code>theme</code>).</li>
+                        <li><strong>Editor Configuration:</strong> Remembers heights or custom layout states you set locally.</li>
+                    </ul>
+                    <p>This data stays within your local browser storage and is never synchronized to an external cloud or server.</p>
+                </div>
+
+                <div class="policy-section">
+                    <h3><i class="ph ph-envelope-simple"></i> 5. Contacting Us</h3>
+                    <p>If you have any questions, feedback, or inquiries regarding our privacy standards or local-only processing structures, please contact us at:</p>
+                    <p style="font-weight: 600; color: var(--color-primary);">privacy@devtoolshub.com</p>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                        <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                        <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                        <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                        <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                        <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                        <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                        <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                        <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                        <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                        <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                        <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                        <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                        <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-main); font-weight: 500; font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script>
+        if (typeof toolsData !== 'undefined') {
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+            toolsData.length = 0;
+            toolsData.push(...converters);
+        }
+    </script>
+    <script src="js/script.js"></script>
+</body>
+
+</html>

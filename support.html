@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support - DevTools Hub Converters</title>
+    <meta name="description"
+        content="Get support regarding DevTools Hub converters. Contact us, report bugs, or view FAQs.">
+
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Premium Sidebar-Free Layout & Form Styling -->
+    <style>
+        .main-content {
+            margin: 0 auto !important;
+            max-width: 960px !important;
+            float: none !important;
+            padding: 40px 24px !important;
+        }
+        .app-layout {
+            margin-top: var(--header-height);
+            display: block; /* Disables flex layouts that expect sidebars */
+        }
+        .support-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 28px;
+            margin-top: 24px;
+        }
+        @media (max-width: 768px) {
+            .support-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .support-card {
+            background-color: var(--color-bg-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-md);
+            padding: 32px;
+            box-shadow: var(--shadow-sm);
+        }
+        .support-card h2 {
+            font-size: 1.4rem;
+            color: var(--color-text-main);
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .support-card h2 i {
+            color: var(--color-primary);
+        }
+        
+        /* Interactive Form Styling */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--color-text-main);
+            margin-bottom: 8px;
+        }
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: var(--color-bg-subtle);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-sm);
+            color: var(--color-text-main);
+            font-size: 0.95rem;
+            transition: all var(--transition-fast);
+            font-family: inherit;
+        }
+        .form-input:focus {
+            border-color: var(--color-primary);
+            background-color: var(--color-bg-surface);
+            box-shadow: 0 0 0 3px var(--color-primary-light);
+        }
+        .form-input::placeholder {
+            color: var(--color-text-faint);
+        }
+        
+        /* Interactive FAQs Accordion */
+        .faq-accordion {
+            margin-top: 32px;
+        }
+        .faq-item {
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 12px;
+            background-color: var(--color-bg-surface);
+            overflow: hidden;
+            transition: all var(--transition-fast);
+        }
+        .faq-header {
+            width: 100%;
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--color-text-main);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+            background: none;
+            border: none;
+            text-align: left;
+        }
+        .faq-header:hover {
+            background-color: var(--color-bg-subtle);
+        }
+        .faq-icon {
+            font-size: 1.2rem;
+            color: var(--color-text-muted);
+            transition: transform var(--transition-base);
+        }
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height var(--transition-base) ease;
+            background-color: var(--color-bg-surface);
+        }
+        .faq-content-inner {
+            padding: 0 24px 20px 24px;
+            color: var(--color-text-muted);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        .faq-item.active .faq-content {
+            max-height: 200px;
+        }
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+            color: var(--color-primary);
+        }
+        .faq-item.active {
+            border-color: var(--color-primary);
+        }
+        
+        /* Contact Cards on Side */
+        .info-card {
+            background-color: var(--color-bg-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-md);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+        .info-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--color-text-main);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .info-card h3 i {
+            color: var(--color-success);
+        }
+        .info-card p {
+            color: var(--color-text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+        .contact-detail {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: var(--border-radius-sm);
+            background-color: var(--color-bg-subtle);
+            color: var(--color-text-main);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .contact-detail i {
+            font-size: 1.3rem;
+            color: var(--color-primary);
+        }
+        
+        /* Success Message styling */
+        .success-overlay {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        .success-overlay i {
+            font-size: 4rem;
+            color: var(--color-success);
+            margin-bottom: 20px;
+        }
+        .success-overlay h3 {
+            font-size: 1.6rem;
+            color: var(--color-text-main);
+            margin-bottom: 10px;
+        }
+        .success-overlay p {
+            color: var(--color-text-muted);
+            font-size: 1rem;
+            max-width: 400px;
+        }
+    </style>
+
+    <!-- Prevent FOUC -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            <div class="brand">
+                <a href="index.html" class="brand-link"
+                    style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="hero-bg-glow"></div>
+            <div class="content-header" style="margin-bottom: 24px;">
+                <div class="header-text-container">
+                    <h1 class="text-gradient">Support Center</h1>
+                    <p class="subtitle">Need help? Get in touch with us or check our resources.</p>
+                </div>
+            </div>
+
+            <div class="support-grid">
+                <!-- Contact Form Section -->
+                <div class="support-card" id="formContainer">
+                    <h2><i class="ph ph-paper-plane-tilt"></i> Send a Message</h2>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label for="name">Your Name</label>
+                            <input class="form-input" type="text" id="name" placeholder="John Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Work Email</label>
+                            <input class="form-input" type="email" id="email" placeholder="john@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Topic</label>
+                            <select class="form-input" id="category" style="cursor: pointer;">
+                                <option value="feedback">General Feedback</option>
+                                <option value="bug">Report a Converter Bug</option>
+                                <option value="feature">Request a New Converter</option>
+                                <option value="business">Enterprise Inquiry</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Detailed Description</label>
+                            <textarea class="form-input" id="message" rows="5" placeholder="Specify code inputs, target formats, and expected output details..." required style="resize: vertical;"></textarea>
+                        </div>
+                        <button class="btn btn-primary" type="submit" style="padding: 12px 28px; border-radius: var(--border-radius-sm); font-size: 0.95rem;">
+                            Submit Message <i class="ph ph-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Success Overlay (Toggled via JS) -->
+                <div class="support-card success-overlay" id="successContainer">
+                    <i class="ph ph-check-circle"></i>
+                    <h3>Message Received!</h3>
+                    <p>Thank you for contacting DevTools Hub support. Our engineering team will review your feedback and get back to you shortly.</p>
+                    <button class="btn btn-secondary" onclick="resetForm()" style="margin-top: 24px; padding: 10px 20px;">
+                         Send Another Message
+                    </button>
+                </div>
+
+                <!-- Contact Details Sidebar Cards -->
+                <div>
+                    <div class="info-card">
+                        <h3><i class="ph ph-chat-circle"></i> Direct Support</h3>
+                        <p>Prefer sending a direct email? Shoot us a message anytime for technical integrations or converter extensions.</p>
+                        <div class="contact-detail">
+                            <i class="ph ph-envelope"></i>
+                            <span>support@devtoolshub.com</span>
+                        </div>
+                    </div>
+
+                    <div class="info-card" style="margin-bottom: 0;">
+                        <h3><i class="ph ph-git-branch" style="color: var(--color-primary);"></i> Open Source Hub</h3>
+                        <p>Report bugs, check issues, or contribute formatters directly on our Git repository.</p>
+                        <a href="https://github.com/" target="_blank" class="contact-detail" style="text-decoration: none;">
+                            <i class="ph ph-github-logo"></i>
+                            <span>Visit GitHub Org</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQs Accordion -->
+            <div class="faq-accordion">
+                <h2 style="font-size: 1.5rem; margin-bottom: 24px; color: var(--color-text-main);">Frequently Asked Questions</h2>
+                
+                <div class="faq-item">
+                    <button class="faq-header" onclick="toggleFaq(this)">
+                        <span>Are my code conversions private and secure?</span>
+                        <i class="ph ph-caret-down faq-icon"></i>
+                    </button>
+                    <div class="faq-content">
+                        <div class="faq-content-inner">
+                            Yes. All code conversions are processed locally inside your browser sandbox using client-side JavaScript. No payload code is transmitted to external servers, protecting your proprietary systems.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-header" onclick="toggleFaq(this)">
+                        <span>Why does JSON to Go or JSON to TypeScript output an error?</span>
+                        <i class="ph ph-caret-down faq-icon"></i>
+                    </button>
+                    <div class="faq-content">
+                        <div class="faq-content-inner">
+                            Please make sure that the pasted JSON is valid. If there is a parsing error, check the input editor stats or indicators. The tool requires syntactically valid JSON to parse structures and map object keys into Go structs or TypeScript interfaces.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-header" onclick="toggleFaq(this)">
+                        <span>Can I suggest an additional converter target format?</span>
+                        <i class="ph ph-caret-down faq-icon"></i>
+                    </button>
+                    <div class="faq-content">
+                        <div class="faq-content-inner">
+                            We'd love to hear your suggestions! Submit details of your requested conversion targets (e.g., Protobuf to JSON, YAML to Go) using our support message form.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                        <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                        <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                        <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                        <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                        <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                        <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                        <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                        <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                        <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                        <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                        <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                        <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                        <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-main); font-weight: 500; font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script>
+        if (typeof toolsData !== 'undefined') {
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+            toolsData.length = 0;
+            toolsData.push(...converters);
+        }
+    </script>
+    <script src="js/script.js"></script>
+    <script type="module" src="js/firebase-support.js"></script>
+    <script>
+        // Form interactivity
+        function resetForm() {
+            document.getElementById('contactForm').reset();
+            document.getElementById('successContainer').style.display = 'none';
+            document.getElementById('formContainer').style.display = 'block';
+        }
+
+        // Accordion functionality
+        function toggleFaq(btn) {
+            const item = btn.parentElement;
+            const content = btn.nextElementSibling;
+            
+            // Toggle active state
+            if (item.classList.contains('active')) {
+                item.classList.remove('active');
+                content.style.maxHeight = null;
+            } else {
+                // Close others if open
+                document.querySelectorAll('.faq-item').forEach(i => {
+                    i.classList.remove('active');
+                    i.querySelector('.faq-content').style.maxHeight = null;
+                });
+                item.classList.add('active');
+                content.style.maxHeight = content.scrollHeight + 'px';
+            }
+        }
+    </script>
+</body>
+
+</html>

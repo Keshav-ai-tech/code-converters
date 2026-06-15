@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free online JSON to C# Class Converter and C# Class to JSON tool. Instantly convert JSON to C# POCO classes and back. Supports nested objects, arrays, nullable types, and data annotations.">
+    <meta name="keywords" content="JSON to C#, JSON to CSharp, C# class generator, POCO class, CSharp to JSON, JSON converter online, dotnet class generator">
+    <meta name="author" content="DevTools Hub">
+    <meta property="og:title" content="JSON ↔ C# Class Converter – Free Online Tool">
+    <meta property="og:description" content="Convert JSON to C# classes and C# classes back to JSON. Supports nesting, arrays, nullable types, and annotations.">
+    <meta property="og:type" content="website">
+    <title>JSON ↔ C# Class Converter – Free Online Tool</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* Tool Specific Styles mapped to Global Theme */
+        :root {
+            --white: var(--color-bg-base);
+            --off: var(--color-bg-subtle);
+            --border: var(--color-border);
+            --border2: var(--color-border-focus);
+            --t1: var(--color-text-main);
+            --t2: var(--color-text-muted);
+            --t3: var(--color-text-muted);
+            --accent: var(--color-primary);
+            --accent-h: var(--color-primary-hover);
+            --accent-light: rgba(37, 99, 235, 0.1);
+            --success: var(--color-success);
+            --success-light: rgba(16, 185, 129, 0.1);
+            --danger: var(--color-danger);
+            --danger-light: rgba(239, 68, 68, 0.1);
+            --radius: var(--border-radius-md);
+            --shadow: var(--shadow-sm);
+        }
+
+        /* ─── TOOL SECTION ─── */
+        .tool-section {
+            background: var(--color-bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        /* Mode tabs */
+        .mode-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+        .mode-tab {
+            padding: 9px 22px; border-radius: 6px; border: 1px solid var(--border);
+            font-family: 'Inter', sans-serif; font-size: .88rem; font-weight: 600;
+            cursor: pointer; transition: all .16s; background: var(--off); color: var(--t2);
+        }
+        .mode-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .mode-tab:hover:not(.active) { background: var(--color-bg-hover); color: var(--accent); border-color: var(--accent); }
+
+        /* Options bar */
+        .options-bar {
+            background: var(--off); border: 1px solid var(--border);
+            border-radius: 8px; padding: 14px 18px;
+            display: flex; flex-wrap: wrap; gap: 14px 26px;
+            align-items: center; margin-bottom: 18px;
+        }
+        .opt-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .opt-label { font-size: .82rem; font-weight: 600; color: var(--t2); }
+        .opt-input {
+            font-family: 'Inter', sans-serif; font-size: .84rem;
+            padding: 7px 11px; border: 1px solid var(--border);
+            border-radius: 6px; background: var(--color-bg-base); color: var(--t1);
+            outline: none; transition: border-color .16s;
+            max-width: 140px;
+        }
+        .opt-input:focus { border-color: var(--accent); }
+        select.opt-input { cursor: pointer; }
+
+        .toggle-btn {
+            display: flex; align-items: center; gap: 5px;
+            background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+            padding: 5px 11px; font-size: 12px; font-weight: 500; color: var(--t2);
+            cursor: pointer; transition: all .15s; font-family: var(--font-sans); white-space: nowrap;
+        }
+        .toggle-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+        .toggle-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+        .opt-divider { width: 1px; height: 22px; background: var(--border); flex-shrink: 0; margin-left: auto; }
+
+        /* Error banner */
+        .error-banner {
+            background: var(--danger-light); border: 1px solid var(--danger);
+            border-radius: 8px; padding: 11px 16px;
+            margin-bottom: 16px; font-size: .86rem; font-weight: 500;
+            color: var(--danger); display: none; align-items: center; gap: 10px;
+        }
+        .error-banner.show { display: flex; }
+
+        /* Editor wrapper */
+        .editor-wrapper {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 18px; margin-bottom: 18px; align-items: start;
+        }
+        @media (max-width: 968px) { .editor-wrapper { grid-template-columns: 1fr; } }
+
+        .editor-container {
+            border: 1px solid var(--border); border-radius: 8px;
+            overflow: hidden; background: var(--color-bg-surface);
+            display: flex; flex-direction: column; min-width: 0; /* Ensures grid stability */
+        }
+        .editor-container:focus-within {
+            border-color: var(--accent);
+        }
+
+        .editor-header {
+            background: var(--off); color: var(--t1);
+            padding: 11px 15px; font-weight: 600; font-size: .86rem;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border); flex-shrink: 0;
+            gap: 8px;
+        }
+        .header-left { display: flex; align-items: center; gap: 9px; }
+        
+        .lang-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: .4px; }
+        .badge-json { background: #fef3c7; color: #92400e; }
+        .badge-cs   { background: #dbeafe; color: #1e40af; }
+
+        .resize-controls { display: flex; gap: 6px; }
+        .resize-btn {
+            background: var(--color-bg-base); border: 1px solid var(--border);
+            color: var(--t2); width: 28px; height: 28px;
+            border-radius: 5px; cursor: pointer;
+            font-size: 16px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            transition: all .16s; line-height: 1; user-select: none;
+        }
+        .resize-btn:hover { background: var(--color-bg-hover); color: var(--accent); border-color: var(--accent); }
+
+        .editor-body {
+            display: flex;
+            height: 400px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .line-numbers {
+            background: var(--off); color: var(--t3);
+            padding: 12px 0 12px 10px; text-align: right;
+            font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.65;
+            border-right: 1px solid var(--border);
+            min-width: 46px; overflow: hidden; user-select: none; pointer-events: none; flex-shrink: 0;
+        }
+        .line-numbers span { display: block; padding-right: 10px; padding-left: 4px; height: 21.45px; }
+
+        .editor-content { flex: 1; overflow: hidden; }
+
+        textarea.code-area {
+            display: block; width: 100%; height: 100%;
+            padding: 12px 20px 12px 12px;
+            font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.65;
+            border: none; outline: none; resize: none;
+            background: transparent; color: var(--t1);
+            white-space: pre; overflow: auto; tab-size: 2;
+            scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+        }
+        textarea.code-area::-webkit-scrollbar { width: 7px; height: 7px; }
+        textarea.code-area::-webkit-scrollbar-track { background: transparent; }
+        textarea.code-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        textarea.code-area::-webkit-scrollbar-thumb:hover { background: var(--t2); }
+        textarea.code-area::placeholder { color: var(--t3); opacity: 0.7; }
+
+        pre.code-output {
+            display: block; width: 100%; height: 100%;
+            margin: 0; padding: 12px 20px 12px 12px;
+            font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.65;
+            border: none; outline: none;
+            background: transparent; color: var(--t1);
+            white-space: pre; overflow: auto;
+            scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+        }
+        pre.code-output::-webkit-scrollbar { width: 7px; height: 7px; }
+        pre.code-output::-webkit-scrollbar-track { background: transparent; }
+        pre.code-output::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        pre.code-output::-webkit-scrollbar-thumb:hover { background: var(--t2); }
+
+        /* Syntax Highlight Colors mapped from user snippet */
+        .kw  { color: #1d4ed8; font-weight: 600; }
+        .ty  { color: #7c3aed; }
+        .st  { color: #059669; }
+        .nm  { color: #c2410c; }
+        .cm  { color: #9ca3af; font-style: italic; }
+        .at  { color: #c2410c; }
+        .nb  { color: #0891b2; }   /* JSON key */
+        .nv  { color: #059669; }   /* JSON string value */
+        .nn  { color: #2563eb; }   /* JSON number/bool/null */
+
+
+        .status-bar {
+            background: var(--off); border-top: 1px solid var(--border);
+            padding: 8px 15px; font-size: .75rem; color: var(--t3);
+            display: flex; align-items: center; gap: 15px; flex-shrink: 0;
+            font-weight: 500;
+        }
+        .status-item { display: flex; align-items: center; gap: 5px; }
+        .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--t3); }
+        .s-dot.ok  { background: var(--success); }
+        .s-dot.err { background: var(--danger); }
+        .s-txt { color: var(--t2); }
+        .s-txt.ok { color: var(--success); }
+        .s-txt.err { color: var(--danger); }
+
+        /* Controls */
+        .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .btn {
+            padding: 9px 18px; border: 1px solid transparent; border-radius: 6px;
+            font-family: 'Inter', sans-serif; font-size: .88rem; font-weight: 600;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+            transition: all .18s; white-space: nowrap;
+        }
+        .btn-primary  { background: var(--accent); color: #fff; }
+        .btn-primary:hover  { background: var(--accent-h); transform: translateY(-1px); }
+        .btn-success  { background: var(--success); color: #fff; }
+        .btn-success:hover  { opacity: .9; transform: translateY(-1px); }
+        .btn-secondary{ background: var(--off); color: var(--t1); border-color: var(--border); }
+        .btn-secondary:hover{ background: var(--color-bg-hover); }
+
+        .status-message {
+            padding: 11px 16px; border-radius: 8px; margin-top: 16px;
+            font-weight: 600; font-size: .88rem; display: none; align-items: center; gap: 8px;
+        }
+        .status-success{ background: var(--success-light); color: var(--success); border: 1px solid var(--success); display: block; }
+        .status-error  { background: var(--danger-light);  color: var(--danger);  border: 1px solid var(--danger);  display: block; }
+
+        /* Toast */
+        .notif {
+            position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+            padding: 11px 18px; border-radius: 8px;
+            font-size: .88rem; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: var(--shadow); transform: translateY(100px); opacity: 0;
+            transition: all .3s ease; pointer-events: none;
+            background: var(--color-bg-surface); color: var(--t1); border: 1px solid var(--border);
+        }
+        .notif.show    { transform: translateY(0); opacity: 1; }
+        .notif.success { background: var(--success-light); color: var(--success); border-color: var(--success); }
+        .notif.error   { background: var(--danger-light); color: var(--danger); border-color: var(--danger); }
+
+        /* ─── CONTENT SECTIONS ─── */
+        .content-section {
+            background: var(--color-bg-surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 32px; margin-bottom: 32px;
+            margin-right: 300px;
+        }
+        @media (max-width: 968px) { .content-section { margin-right: 0; } }
+
+        .content-section h2 { margin-bottom: 20px; color: var(--t1); font-size: 1.5rem; }
+        .content-section h3 { margin-top: 24px; margin-bottom: 12px; color: var(--t1); font-size: 1.2rem; }
+        .content-section p, .content-section li { color: var(--t2); margin-bottom: 8px; line-height: 1.6; }
+
+        /* Steps & Features */
+        .steps-grid, .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 16px;}
+        .step-card, .feat-card { background: var(--off); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+        .step-num { width: 30px; height: 30px; border-radius: 6px; flex-shrink: 0; background: var(--accent); color: #fff; font-weight: 700; font-size: .82rem; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;}
+        .step-card h3, .feat-card h3 { font-size: .95rem; font-weight: 700; margin: 0 0 6px; color: var(--t1); }
+        .step-card p, .feat-card p { font-size: .85rem; color: var(--t2); margin: 0; line-height: 1.5; }
+        .feat-icon { font-size: 1.6rem; margin-bottom: 10px; }
+
+        /* FAQ */
+        .faq-list { margin-top: 16px; }
+        .faq-item { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; background: var(--color-bg-surface); transition: border-color .25s;}
+        .faq-item:hover { border-color: var(--accent); }
+        .faq-question {
+            background: var(--off); padding: 16px; cursor: pointer; font-weight: 600; font-size: 1rem;
+            display: flex; justify-content: space-between; align-items: center;
+            color: var(--t1); border: none; width: 100%; text-align: left; transition: background .12s;
+        }
+        .faq-question:hover { background: var(--color-bg-hover); }
+        .faq-question::after { content: '+'; font-size: 1.3rem; flex-shrink: 0; color: var(--t2); font-weight: 400; }
+        .faq-question.active::after { content: '−'; }
+        .faq-answer {
+            padding: 0 16px; max-height: 0; overflow: hidden;
+            transition: all 0.3s ease; color: var(--t2); line-height: 1.7; font-size: .95rem;
+        }
+        .faq-answer.active { padding: 16px; max-height: 500px; border-top: 1px solid var(--border); }
+    </style>
+
+    <!-- Theme Script -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+        .app-layout {
+            margin-top: var(--header-height);
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            
+
+            <div class="brand">
+                <a href="index.html" class="brand-link" style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        
+
+        
+
+        <!-- MAIN -->
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>JSON ↔ C# Class Converter</h1>
+                    <p class="subtitle">Convert JSON to C# POCO classes and C# classes back to JSON — instantly, in your browser</p>
+                </div>
+            </div>
+
+            <!-- TOOL SECTION -->
+            <div class="tool-section" id="tool">
+
+                <!-- Mode Tabs -->
+                <div class="mode-tabs">
+                    <button class="mode-tab active" id="tabJ2C" onclick="switchMode('json2cs')">JSON → C# Class</button>
+                    <button class="mode-tab"        id="tabC2J" onclick="switchMode('cs2json')">C# Class → JSON</button>
+                </div>
+
+                <!-- ══ OPTIONS: JSON → C# ══ -->
+                <div class="options-bar" id="optJ2C">
+                    <div class="opt-group">
+                        <span class="opt-label">Root class:</span>
+                        <input class="opt-input" id="rootClassName" type="text" value="RootObject" maxlength="60">
+                    </div>
+                    <div class="opt-group" style="padding-left: 10px;">
+                        <button class="toggle-btn active" id="togNullable"    onclick="toggleOpt('nullable',this)">Nullable Types</button>
+                        <button class="toggle-btn active" id="togAnnotations" onclick="toggleOpt('annotations',this)">Json Annotations</button>
+                        <button class="toggle-btn active" id="togDataAnnot"   onclick="toggleOpt('dataAnnotations',this)">Data Annotations</button>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group">
+                        <button class="toggle-btn" onclick="loadSample()"><i class="ph ph-lightning"></i> Sample</button>
+                        <button class="toggle-btn" onclick="clearAll()"><i class="ph ph-x"></i> Clear</button>
+                    </div>
+                </div>
+
+                <!-- ══ OPTIONS: C# → JSON ══ -->
+                <div class="options-bar" id="optC2J" style="display:none;">
+                    <div class="opt-group">
+                        <span class="opt-label">Key format:</span>
+                        <select class="opt-input" id="csKeyFormat">
+                            <option value="camel">camelCase</option>
+                            <option value="pascal">PascalCase</option>
+                            <option value="snake">snake_case</option>
+                            <option value="kebab">kebab-case</option>
+                        </select>
+                    </div>
+                    <div class="opt-group" style="padding-left: 10px;">
+                        <button class="toggle-btn active" id="togIncludeDefaults" onclick="toggleCsOpt('includeDefaults',this)">Include Defaults</button>
+                        <button class="toggle-btn active" id="togResolveNested"   onclick="toggleCsOpt('resolveNested',this)">Resolve Nested Classes</button>
+                        <button class="toggle-btn"        id="togPrettyPrint"     onclick="toggleCsOpt('prettyPrint',this)">Minified Output</button>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group">
+                        <button class="toggle-btn" onclick="loadSample()"><i class="ph ph-lightning"></i> Sample</button>
+                        <button class="toggle-btn" onclick="clearAll()"><i class="ph ph-x"></i> Clear</button>
+                    </div>
+                </div>
+
+                <!-- Error banner -->
+                <div class="error-banner" id="errorBanner"><i class="ph ph-warning"></i> <span id="errorMsg">Invalid input</span></div>
+
+                <!-- Editors -->
+                <div class="editor-wrapper">
+
+                    <!-- INPUT -->
+                    <div class="editor-container">
+                        <div class="editor-header">
+                            <div class="header-left">
+                                <span class="lang-badge badge-json" id="inBadge">JSON</span>
+                                <span id="inTitle">Input JSON</span>
+                            </div>
+                            <div class="resize-controls" style="display: flex; gap: 5px;">
+                                <button class="resize-btn" onclick="changeSize(-50)" title="Decrease height">−</button>
+                                <span class="size-label" id="sizeLabel" style="font-size: 11px; color: var(--t2); line-height: 28px; width: 34px; text-align: center;">400px</span>
+                                <button class="resize-btn" onclick="changeSize(+50)" title="Increase height">+</button>
+                                <button class="resize-btn" id="fmtBtn" onclick="formatInput()" title="Format / Beautify" style="font-size: 14px;">
+                                    <i class="ph ph-magic-wand"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="editor-body" id="inputBody">
+                            <div class="line-numbers" id="inputLN"></div>
+                            <div class="editor-content">
+                                <textarea class="code-area" id="inputEditor"
+                                    placeholder="Paste your JSON here…"
+                                    spellcheck="false"
+                                    oninput="onInputType()"
+                                    onkeydown="handleTab(event)"></textarea>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-item"><span class="s-dot" id="inDot"></span><span class="s-txt" id="inStatus">Waiting for input…</span></div>
+                        </div>
+                    </div>
+
+                    <!-- OUTPUT -->
+                    <div class="editor-container">
+                        <div class="editor-header">
+                            <div class="header-left">
+                                <span class="lang-badge badge-cs" id="outBadge">C#</span>
+                                <span id="outTitle">Generated C# Classes</span>
+                            </div>
+                            <div class="resize-controls">
+                                <button class="resize-btn" id="copyBtn" onclick="copyOutput()" title="Copy output" style="font-size: 14px;">
+                                    <i class="ph ph-copy"></i>
+                                </button>
+                                <button class="resize-btn" onclick="downloadOutput()" title="Download file" style="font-size: 14px;">
+                                    <i class="ph ph-download-simple"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="editor-body" id="outputBody">
+                            <div class="line-numbers" id="outputLN"></div>
+                            <div class="editor-content">
+                                <pre class="code-output" id="outputEditor"><span class="output-placeholder">// Output will appear here after conversion…</span></pre>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-item"><span class="s-dot" id="outDot"></span><span class="s-txt" id="outStatus">Ready</span></div>
+                        </div>
+                    </div>
+
+                </div><!-- /editor-wrapper -->
+
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="runConvert()">
+                        <i class="ph ph-arrows-clock-wise"></i> <span id="convertLabel">Convert to C#</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="copyOutput()">
+                         <i class="ph ph-copy"></i> Copy Output
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadOutput()">
+                        <i class="ph ph-download-simple"></i> Download
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearAll()">
+                        <i class="ph ph-trash"></i> Clear All
+                    </button>
+                </div>
+
+                <div id="statusMsg" class="status-message"></div>
+            </div>
+
+            <!-- HOW TO USE -->
+            <div class="content-section" id="how-to-use">
+                <h2>How to Use This Tool</h2>
+                <h3>JSON → C# Class</h3>
+                <ol>
+                    <li><strong>Paste JSON:</strong> Paste any JSON object into the left editor, or click "Sample" to load a rich example.</li>
+                    <li><strong>Set Options:</strong> Enter a root class name; toggle Nullable Types, Json Annotations ([JsonProperty]), or Data Annotations ([Required]).</li>
+                    <li><strong>Convert:</strong> Click "Convert to C#". Nested objects each get their own class; arrays become <code>List&lt;T&gt;</code>.</li>
+                    <li><strong>Save:</strong> Click "Copy Output" or "Download" to get the <code>.cs</code> file.</li>
+                </ol>
+                <h3>C# Class → JSON</h3>
+                <ol>
+                    <li><strong>Switch Mode:</strong> Click the "C# Class → JSON" tab above the tool.</li>
+                    <li><strong>Paste C# Class:</strong> Paste one or more <code>public class</code> definitions. Click "Sample" for a multi-class example.</li>
+                    <li><strong>Set Options:</strong> Choose a key format (camelCase, PascalCase, snake_case, kebab-case), toggle "Resolve Nested Classes" to expand nested types, toggle "Include Defaults" to add null/empty defaults, or enable "Minified Output".</li>
+                    <li><strong>Generate:</strong> Click "Generate JSON". The first class found is used as the root; nested class types are expanded inline.</li>
+                    <li><strong>Save:</strong> Copy or download as a <code>.json</code> file.</li>
+                </ol>
+                <h3>Resize the Editors</h3>
+                <p>Use the <strong>−</strong> and <strong>+</strong> buttons in the editor header. Both panels resize together. Min 200 px · Max 900 px.</p>
+            </div>
+
+            <!-- FAQ -->
+            <div class="content-section" id="faq">
+                <h2>Frequently Asked Questions</h2>
+
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">What is a JSON to C# Class converter?</button>
+                        <div class="faq-answer">It automatically generates C# POCO (Plain Old CLR Object) class definitions from your JSON data, saving you from manually writing a property for every key.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">Is my data sent to any server?</button>
+                        <div class="faq-answer">No. Everything runs entirely inside your browser. Your data never leaves your device and is never stored anywhere.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">Which C# types are supported?</button>
+                        <div class="faq-answer">string, int, long, double, bool, DateTime, Guid, List&lt;T&gt; for arrays, T[] arrays, and nested class objects. Null JSON values map to nullable types (e.g. int?) when that option is enabled.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">Does it handle deeply nested JSON?</button>
+                        <div class="faq-answer">Yes. Every nested JSON object becomes its own C# class, and arrays of objects get their own element class automatically.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">What does "Resolve Nested Classes" do in C# → JSON?</button>
+                        <div class="faq-answer">When enabled, if a property type matches another class defined in the same input, the tool expands it inline in the JSON output instead of leaving it as an empty object {}. This lets you paste multiple related classes and get a fully populated JSON result.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">What are Json Annotations ([JsonProperty])?</button>
+                        <div class="faq-answer">[JsonProperty] maps a C# property to a specific JSON key name — useful when JSON uses snake_case keys but you want PascalCase C# names. Requires the Newtonsoft.Json package.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">What does the Key Format option do in C# → JSON?</button>
+                        <div class="faq-answer">It controls how C# property names (which are PascalCase) are converted to JSON keys. Options are camelCase (userId), PascalCase (UserId), snake_case (user_id), and kebab-case (user-id).</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">Can I download the output?</button>
+                        <div class="faq-answer">Yes. Click "Download" to save the output as a .cs file (JSON→C# mode) or a .json file (C#→JSON mode), named automatically.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">Is this tool free?</button>
+                        <div class="faq-answer">Completely free, no sign-up required, no usage limits.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                            <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                            <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                            <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                            <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                            <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                            <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                            <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                            <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                            <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                            <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                            <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                            <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                            <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- TOAST -->
+    <div class="notif" id="notif"></div>
+
+    <script src="js/data.js"></script>
+
+    <script>
+
+        if (typeof toolsData !== 'undefined') {
+
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+
+            toolsData.length = 0;
+
+            toolsData.push(...converters);
+
+        }
+
+    </script>
+    <script src="js/json-to-csharp.js"></script>
+    <script src="js/script.js"></script>
+    
+    <script>
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+    </script>
+</body>
+
+</html>

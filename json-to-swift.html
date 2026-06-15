@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free online JSON to Swift Model Converter. Instantly convert JSON data into Swift Codable structs and classes. Also convert Swift Models back to JSON. Supports nested objects, arrays, optional types, and CodingKeys.">
+    <meta name="keywords" content="JSON to Swift, Swift model generator, JSON Swift converter, Codable Swift, Swift struct generator, Swift to JSON, iOS development tools">
+    <meta name="author" content="DevTools Hub">
+    <meta property="og:title" content="JSON ↔ Swift Model Converter - Free Online Tool">
+    <meta property="og:description" content="Convert JSON to Swift Codable models instantly. Also reverse: Swift Model to JSON. Supports nested objects, arrays, CodingKeys.">
+    <meta property="og:type" content="website">
+    <title>JSON ↔ Swift Model Converter | Free Online Tool</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* Tool Specific Styles mapped to Global Theme */
+        :root {
+            --white: var(--color-bg-base);
+            --off: var(--color-bg-subtle);
+            --border: var(--color-border);
+            --border2: var(--color-border-focus);
+            --t1: var(--color-text-main);
+            --t2: var(--color-text-muted);
+            --t3: var(--color-text-muted);
+            --accent: var(--color-primary);
+            --accent-h: var(--color-primary-hover);
+            --accent-light: rgba(37, 99, 235, 0.1);
+            --success: var(--color-success);
+            --success-light: rgba(16, 185, 129, 0.1);
+            --danger: var(--color-danger);
+            --danger-light: rgba(239, 68, 68, 0.1);
+            
+            --swift: #f05138;
+            --swift-light: #fff0ee;
+            --swift-hover: #d94530;
+            --radius: var(--border-radius-md);
+            --shadow: var(--shadow-sm);
+        }
+
+        /* ─── TOOL SECTION ─── */
+        .tool-section {
+            background: var(--color-bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        /* Mode tabs */
+        .mode-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+        .mode-tab {
+            padding: 9px 22px; border-radius: 6px; border: 1px solid var(--border);
+            font-family: 'Inter', sans-serif; font-size: .88rem; font-weight: 600;
+            cursor: pointer; transition: all .16s; background: var(--off); color: var(--t2);
+            display: flex; align-items: center; gap: 6px;
+        }
+        .mode-tab.active { background: var(--swift); color: #fff; border-color: var(--swift); }
+        .mode-tab:hover:not(.active) { background: var(--color-bg-hover); color: var(--swift); border-color: var(--swift); }
+
+        /* Options bar */
+        .options-bar {
+            background: var(--off); border: 1px solid var(--border);
+            border-radius: 8px; padding: 14px 18px;
+            display: flex; flex-wrap: wrap; gap: 14px 26px;
+            align-items: center; margin-bottom: 18px;
+        }
+        .opt-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .opt-label { font-size: .82rem; font-weight: 600; color: var(--t2); }
+        .opt-input {
+            font-family: 'Inter', sans-serif; font-size: .84rem;
+            padding: 7px 11px; border: 1px solid var(--border);
+            border-radius: 6px; background: var(--color-bg-base); color: var(--t1);
+            outline: none; transition: border-color .16s;
+            max-width: 140px;
+        }
+        .opt-input:focus { border-color: var(--accent); }
+        select.opt-input { cursor: pointer; }
+
+        /* Toggle switches */
+        .toggle-group label { cursor: pointer; user-select: none; font-size: 13px; font-weight: 500; color: var(--t1); }
+        .toggle { position: relative; width: 34px; height: 18px; display: inline-block; flex-shrink: 0; vertical-align: middle; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .toggle-track {
+            position: absolute; inset: 0; background: var(--border);
+            border-radius: 18px; cursor: pointer; transition: 0.18s;
+        }
+        .toggle-track::before {
+            content: ''; position: absolute;
+            width: 12px; height: 12px; left: 3px; bottom: 3px;
+            background: white; border-radius: 50%;
+            transition: 0.18s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .toggle input:checked + .toggle-track { background: var(--swift); }
+        .toggle input:checked + .toggle-track::before { transform: translateX(16px); }
+
+        .opt-divider { width: 1px; height: 22px; background: var(--border); flex-shrink: 0; margin-left: auto; }
+
+        /* Editor wrapper */
+        .editor-wrapper {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 18px; margin-bottom: 18px; align-items: start;
+        }
+        @media (max-width: 968px) { .editor-wrapper { grid-template-columns: 1fr; } }
+
+        .editor-container {
+            border: 1px solid var(--border); border-radius: 8px;
+            overflow: hidden; background: var(--color-bg-surface);
+            display: flex; flex-direction: column; min-width: 0; /* Ensures grid stability */
+        }
+        .editor-container:focus-within {
+            border-color: var(--swift);
+        }
+
+        .editor-header {
+            background: var(--off); color: var(--t1);
+            padding: 11px 15px; font-weight: 600; font-size: .86rem;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border); flex-shrink: 0;
+            gap: 8px;
+        }
+        .header-left { display: flex; align-items: center; gap: 9px; }
+        
+        .lang-badge { font-family: 'Fira Code', monospace; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 4px; letter-spacing: 0.4px; }
+        .badge-json { background: #fff3e0; color: #e65100; border: 1px solid #ffe0b2; }
+        .badge-swift { background: var(--swift-light); color: var(--swift); border: 1px solid rgba(240,81,56,0.25); }
+
+        .resize-controls { display: flex; gap: 6px; align-items: center; }
+        .resize-btn {
+            background: var(--color-bg-base); border: 1px solid var(--border);
+            color: var(--t2); width: 26px; height: 26px;
+            border-radius: 5px; cursor: pointer;
+            font-size: 16px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            transition: all .16s; line-height: 1; user-select: none;
+        }
+        .resize-btn:hover { background: var(--color-bg-hover); color: var(--t1); border-color: var(--swift); }
+
+        .editor-body {
+            display: flex;
+            height: 400px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .line-numbers {
+            background: var(--off); color: var(--t3);
+            padding: 12px 0 12px 10px; text-align: right;
+            font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.6;
+            border-right: 1px solid var(--border);
+            min-width: 44px; overflow: hidden; user-select: none; pointer-events: none; flex-shrink: 0;
+            white-space: pre;
+        }
+
+        .editor-content { flex: 1; overflow: hidden; }
+
+        textarea.code-area, div.code-output {
+            display: block; width: 100%; height: 100%;
+            margin: 0; padding: 12px 14px;
+            font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.6;
+            border: none; outline: none; resize: none;
+            background: var(--color-bg-base); color: var(--t1);
+            white-space: pre; overflow: auto; tab-size: 4;
+            scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+        }
+        textarea.code-area::-webkit-scrollbar, div.code-output::-webkit-scrollbar { width: 7px; height: 7px; }
+        textarea.code-area::-webkit-scrollbar-track, div.code-output::-webkit-scrollbar-track { background: transparent; }
+        textarea.code-area::-webkit-scrollbar-thumb, div.code-output::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        textarea.code-area::-webkit-scrollbar-thumb:hover, div.code-output::-webkit-scrollbar-thumb:hover { background: var(--t2); }
+        textarea.code-area::placeholder { color: var(--t3); font-style: italic; }
+        .output-placeholder { color: var(--t3); font-style: italic; }
+
+        /* Syntax Highlight Colors mapped */
+        .kw  { color: #d94530; font-weight: 600; } /* Swift keywords */
+        .ty  { color: #7c3aed; } /* Types */
+        .st  { color: #059669; } /* Strings */
+        .nm  { color: #c2410c; } /* Numbers */
+        .cm  { color: #9ca3af; font-style: italic; } /* Comments */
+        
+        .nb  { color: #0891b2; }   /* JSON key */
+        .nv  { color: #059669; }   /* JSON string value */
+        .nn  { color: #2563eb; }   /* JSON number/bool/null */
+
+        .status-bar {
+            background: var(--off); border-top: 1px solid var(--border);
+            padding: 8px 15px; font-size: .75rem; color: var(--t3);
+            display: flex; align-items: center; gap: 15px; flex-shrink: 0;
+            font-weight: 500; justify-content: space-between;
+        }
+        .status-left { display: flex; align-items: center; gap: 15px; }
+        .status-item { display: flex; align-items: center; gap: 5px; }
+        .s-info { font-size: 0.7rem; color: var(--t3); }
+
+        .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--t3); }
+        .s-dot.ok  { background: var(--success); }
+        .s-dot.err { background: var(--danger); }
+        .s-txt { color: var(--t2); }
+        .s-txt.ok { color: var(--success); }
+        .s-txt.err { color: var(--danger); }
+
+        /* Controls */
+        .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .btn {
+            padding: 9px 18px; border: 1px solid transparent; border-radius: 6px;
+            font-family: 'Inter', sans-serif; font-size: .88rem; font-weight: 600;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+            transition: all .18s; white-space: nowrap;
+        }
+        .btn-swift  { background: var(--swift); color: #fff; }
+        .btn-swift:hover  { background: var(--swift-hover); transform: translateY(-1px); }
+        .btn-secondary{ background: var(--off); color: var(--t1); border-color: var(--border); }
+        .btn-secondary:hover{ background: var(--color-bg-hover); }
+
+        .btn-sm { padding: 5px 10px; font-size: .75rem; }
+
+        .status-message {
+            padding: 11px 16px; border-radius: 8px; margin-top: 16px;
+            font-weight: 600; font-size: .88rem; display: none; align-items: center; gap: 8px;
+        }
+        .status-success{ background: var(--success-light); color: var(--success); border: 1px solid var(--success); }
+        .status-error  { background: var(--danger-light);  color: var(--danger);  border: 1px solid var(--danger);  }
+
+        /* Toast */
+        .notif {
+            position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+            padding: 11px 18px; border-radius: 8px;
+            font-size: .88rem; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: var(--shadow); transform: translateY(100px); opacity: 0;
+            transition: all .3s ease; pointer-events: none;
+            background: var(--color-bg-surface); color: var(--t1); border: 1px solid var(--border);
+        }
+        .notif.show    { transform: translateY(0); opacity: 1; }
+        .notif.success { background: var(--success-light); color: var(--success); border-color: var(--success); }
+        .notif.error   { background: var(--danger-light); color: var(--danger); border-color: var(--danger); }
+
+        /* ─── CONTENT SECTIONS ─── */
+        .content-section {
+            background: var(--color-bg-surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 32px; margin-bottom: 32px;
+            margin-right: 300px;
+        }
+        @media (max-width: 968px) { .content-section { margin-right: 0; } }
+
+        .content-section h2 { margin-bottom: 20px; color: var(--t1); font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+        .sec-icon { width: 30px; height: 30px; background: var(--swift-light); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--swift); font-size: 1.1rem; }
+        .content-section h3 { margin-top: 24px; margin-bottom: 12px; color: var(--t1); font-size: 1.2rem; }
+        .content-section p, .content-section li { color: var(--t2); margin-bottom: 8px; line-height: 1.6; }
+
+        /* Steps & Features */
+        .steps-grid, .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 16px;}
+        .step-card, .feature-card { background: var(--off); border: 1px solid var(--border); border-radius: 8px; padding: 16px; transition: box-shadow 0.2s;}
+        .step-card:hover, .feature-card:hover { box-shadow: var(--shadow); }
+        
+        .step-num { width: 30px; height: 30px; border-radius: 6px; flex-shrink: 0; background: var(--swift); color: #fff; font-weight: 700; font-size: .82rem; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;}
+        .step-card h3, .feature-card h3 { font-size: .95rem; font-weight: 700; margin: 0 0 6px; color: var(--t1); }
+        .step-card p, .feature-card p { font-size: .85rem; color: var(--t2); margin: 0; line-height: 1.5; }
+        .step-card code { font-family: var(--font-mono); font-size: .8rem; background: var(--border); padding: 1px 4px; border-radius: 3px; color: var(--swift); }
+
+        .feature-card { display: flex; gap: 12px; }
+        .feat-icon { font-size: 20px; flex-shrink: 0; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+
+        /* FAQ */
+        .faq-list { margin-top: 16px; }
+        .faq-item { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; background: var(--color-bg-surface); transition: border-color .25s;}
+        .faq-item:hover { border-color: var(--swift); }
+        .faq-question {
+            background: var(--off); padding: 16px; cursor: pointer; font-weight: 600; font-size: 1rem;
+            display: flex; justify-content: space-between; align-items: center;
+            color: var(--t1); border: none; width: 100%; text-align: left; transition: background .12s;
+        }
+        .faq-question:hover { background: var(--color-bg-hover); }
+        .faq-question::after { content: '+'; font-size: 1.3rem; flex-shrink: 0; color: var(--t2); font-weight: 400; }
+        .faq-item.active .faq-question::after { content: '−'; }
+        .faq-answer {
+            padding: 0 16px; max-height: 0; overflow: hidden;
+            transition: all 0.3s ease; color: var(--t2); line-height: 1.7; font-size: .95rem;
+        }
+        .faq-answer.active { padding: 16px; max-height: 800px; border-top: 1px solid var(--border); }
+        .faq-answer code { font-family: var(--font-mono); font-size: .85rem; background: var(--off); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; color: var(--swift); }
+    </style>
+
+    <!-- Theme Script -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+        .app-layout {
+            margin-top: var(--header-height);
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            
+
+            <div class="brand">
+                <a href="index.html" class="brand-link" style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        
+
+        
+
+        <!-- MAIN -->
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>JSON ↔ Swift Model Converter</h1>
+                    <p class="subtitle">Convert JSON to Swift Codable structs/classes — or reverse: parse Swift models back to JSON. Runs 100% in your browser.</p>
+                </div>
+            </div>
+
+            <!-- TOOL SECTION -->
+            <div class="tool-section" id="tool">
+
+                <!-- Mode Tabs -->
+                <div class="mode-tabs">
+                    <button class="mode-tab active" id="tabJ2S" onclick="setMode('j2s')">
+                        <i class="ph ph-brackets-curly"></i> JSON → Swift Model
+                    </button>
+                    <button class="mode-tab"        id="tabS2J" onclick="setMode('s2j')">
+                        <i class="ph ph-file-code"></i> Swift Model → JSON
+                    </button>
+                </div>
+
+                <!-- ══ OPTIONS: JSON → SWIFT ══ -->
+                <div class="options-bar" id="optionsBarJ2S">
+                    <div class="opt-group toggle-group">
+                        <span class="opt-label">Type:</span>
+                        <label class="toggle"><input type="checkbox" id="useClass"><span class="toggle-track"></span></label>
+                        <label for="useClass" id="typeLabel">struct</label>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group toggle-group">
+                        <label class="toggle"><input type="checkbox" id="useCodable" checked><span class="toggle-track"></span></label>
+                        <label for="useCodable">Codable</label>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group toggle-group">
+                        <label class="toggle"><input type="checkbox" id="useCodingKeys"><span class="toggle-track"></span></label>
+                        <label for="useCodingKeys">CodingKeys</label>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group toggle-group">
+                        <label class="toggle"><input type="checkbox" id="optionals"><span class="toggle-track"></span></label>
+                        <label for="optionals">Optionals</label>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group">
+                        <span class="opt-label">Root name:</span>
+                        <input type="text" id="rootName" class="opt-input" value="RootModel" placeholder="RootModel" maxlength="30">
+                    </div>
+                </div>
+
+                <!-- ══ OPTIONS: SWIFT → JSON ══ -->
+                <div class="options-bar" id="optionsBarS2J" style="display:none;">
+                    <div class="opt-group">
+                        <span class="opt-label">Indent:</span>
+                        <select id="s2jIndent" class="opt-input">
+                            <option value="2">2 spaces</option>
+                            <option value="4">4 spaces</option>
+                            <option value="tab">Tab</option>
+                        </select>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group toggle-group">
+                        <label class="toggle"><input type="checkbox" id="s2jUseCodingKeys" checked><span class="toggle-track"></span></label>
+                        <label for="s2jUseCodingKeys">Respect CodingKeys</label>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group toggle-group">
+                        <label class="toggle"><input type="checkbox" id="s2jNullOptionals"><span class="toggle-track"></span></label>
+                        <label for="s2jNullOptionals">null for optionals</label>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group toggle-group">
+                        <label class="toggle"><input type="checkbox" id="s2jRealistic" checked><span class="toggle-track"></span></label>
+                        <label for="s2jRealistic">Realistic values</label>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group toggle-group">
+                        <label class="toggle"><input type="checkbox" id="s2jArray"><span class="toggle-track"></span></label>
+                        <label for="s2jArray">Wrap in array</label>
+                    </div>
+                </div>
+
+                <!-- Editors -->
+                <div class="editor-wrapper">
+
+                    <!-- INPUT -->
+                    <div class="editor-container">
+                        <div class="editor-header">
+                            <div class="header-left">
+                                <span class="lang-badge badge-json" id="leftPill">JSON</span>
+                                <span id="leftTitle">📥 JSON Input</span>
+                            </div>
+                            <div class="resize-controls">
+                                <button class="resize-btn" onclick="resizeEditors(-50)" title="Decrease height">−</button>
+                                <span class="size-lbl" id="sizeL" style="font-family: 'Fira Code', monospace; font-size: 11px; text-align: center; width: 38px; color: var(--t2);">400px</span>
+                                <button class="resize-btn" onclick="resizeEditors(50)" title="Increase height">+</button>
+                                <button class="btn btn-secondary btn-sm" style="margin-left:8px;" onclick="loadSample()" id="sampleBtn" title="Load sample"><i class="ph ph-lightning"></i> Sample</button>
+                                <button class="btn btn-secondary btn-sm" onclick="clearAll()" title="Clear Input"><i class="ph ph-trash"></i></button>
+                            </div>
+                        </div>
+                        <div class="editor-body" id="editorBodyL">
+                            <div class="line-numbers" id="leftLN">1</div>
+                            <div class="editor-content">
+                                <textarea class="code-area" id="leftTA"
+                                    placeholder="Paste your JSON here..."
+                                    spellcheck="false" autocomplete="off" autocorrect="off"
+                                    oninput="onLeftInput()"
+                                    onkeydown="handleLeftTab(event)"
+                                    onscroll="syncScroll('left')"></textarea>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-left">
+                                <div class="status-item"><span class="s-dot grey" id="ldot"></span><span class="s-txt" id="lstatus">Ready</span></div>
+                            </div>
+                            <div class="status-item">
+                                <span class="s-info" id="linfo">0 chars · 0 lines</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- OUTPUT -->
+                    <div class="editor-container">
+                        <div class="editor-header">
+                            <div class="header-left">
+                                <span class="lang-badge badge-swift" id="rightPill">Swift</span>
+                                <span id="rightTitle">☕ Swift Model Output</span>
+                            </div>
+                            <div class="resize-controls">
+                                <button class="btn btn-secondary btn-sm" onclick="copyOutput()" id="copyBtn"><i class="ph ph-copy"></i> Copy</button>
+                                <button class="btn btn-secondary btn-sm" onclick="downloadOutput()" title="Download"><i class="ph ph-download-simple"></i></button>
+                            </div>
+                        </div>
+                        <div class="editor-body" id="editorBodyR">
+                            <div class="line-numbers" id="rightLN">1</div>
+                            <div class="editor-content">
+                                <div class="code-output" id="rightTA" onscroll="syncScroll('right')"><span class="output-placeholder">// Swift model will appear here...</span></div>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-left">
+                                <div class="status-item"><span class="s-dot grey" id="rdot"></span><span class="s-txt" id="rstatus">Waiting</span></div>
+                            </div>
+                            <div class="status-item">
+                                <span class="s-info" id="rinfo">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /editor-wrapper -->
+
+                <div class="controls">
+                    <button class="btn btn-swift" id="convertBtn" onclick="runConvert()">
+                        <i class="ph ph-arrows-clock-wise"></i> Convert to Swift
+                    </button>
+                    <button class="btn btn-secondary" onclick="copyOutput()">
+                         <i class="ph ph-copy"></i> Copy Output
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadOutput()">
+                         <i class="ph ph-download-simple"></i> Download
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearAll()">
+                        <i class="ph ph-trash"></i> Clear All
+                    </button>
+                </div>
+
+                <div id="statusMsg" class="status-message"></div>
+            </div>
+
+            <!-- HOW TO USE -->
+            <div class="content-section" id="how-to-use">
+                <h2><span class="sec-icon"><i class="ph-bold ph-info"></i></span> How to Use the Converter</h2>
+
+                <h3>JSON → Swift Model</h3>
+                <div class="steps-grid">
+                    <div class="step-card"><div class="step-num">1</div><h3>Select Mode</h3><p>Choose <strong>JSON → Swift Model</strong> from the mode tabs.</p></div>
+                    <div class="step-card"><div class="step-num">2</div><h3>Paste JSON</h3><p>Paste raw JSON into the left box, or click <strong>Sample</strong> to load an example.</p></div>
+                    <div class="step-card"><div class="step-num">3</div><h3>Configure</h3><p>Toggle struct/class, Codable, CodingKeys, Optionals, and set your root model name.</p></div>
+                    <div class="step-card"><div class="step-num">4</div><h3>Convert</h3><p>Click <strong>Convert</strong> — the Swift model appears instantly on the right.</p></div>
+                    <div class="step-card"><div class="step-num">5</div><h3>Resize Boxes</h3><p>Use <strong>+</strong> / <strong>−</strong> buttons on either panel — both boxes resize simultaneously.</p></div>
+                    <div class="step-card"><div class="step-num">6</div><h3>Copy / Download</h3><p>Copy to clipboard or download as a <code>.swift</code> file ready for Xcode.</p></div>
+                </div>
+
+                <h3 style="margin-top:26px;">Swift Model → JSON</h3>
+                <div class="steps-grid">
+                    <div class="step-card"><div class="step-num">1</div><h3>Select Mode</h3><p>Click the <strong>Swift Model → JSON</strong> tab at the top.</p></div>
+                    <div class="step-card"><div class="step-num">2</div><h3>Paste Swift</h3><p>Paste your Swift <code>struct</code> or <code>class</code> definitions — or click <strong>Sample</strong> for a full example with CodingKeys.</p></div>
+                    <div class="step-card"><div class="step-num">3</div><h3>Configure Options</h3><p>Choose indent style, enable <strong>Respect CodingKeys</strong> to use snake_case JSON keys, toggle realistic values and optionals.</p></div>
+                    <div class="step-card"><div class="step-num">4</div><h3>Convert</h3><p>Click <strong>Convert to JSON</strong> — properly keyed JSON with realistic sample values appears on the right.</p></div>
+                    <div class="step-card"><div class="step-num">5</div><h3>Wrap in Array</h3><p>Enable <strong>Wrap in array</strong> to output a JSON array with two sample objects instead of a single object.</p></div>
+                    <div class="step-card"><div class="step-num">6</div><h3>Copy / Download</h3><p>Copy the JSON to clipboard or download it as a <code>.json</code> file for use in tests or Postman.</p></div>
+                </div>
+            </div>
+
+            <!-- FEATURES -->
+            <div class="content-section">
+                <h2><span class="sec-icon"><i class="ph-bold ph-star"></i></span> Features</h2>
+                <div class="features-grid">
+                    <div class="feature-card"><div class="feat-icon" style="background:#fff3e0;">🏗️</div><div><h3>Struct & Class</h3><p>Toggle between value-type <code>struct</code> and reference-type <code>class</code> generation.</p></div></div>
+                    <div class="feature-card"><div class="feat-icon" style="background:var(--swift-light);color:var(--swift);">🔄</div><div><h3>Codable Conformance</h3><p>Adds <code>Codable</code> protocol for seamless JSON encoding and decoding.</p></div></div>
+                    <div class="feature-card"><div class="feat-icon" style="background:#e8f0ff;color:#2563eb;">🔑</div><div><h3>CodingKeys</h3><p>Generates a <code>CodingKeys</code> enum mapping JSON keys to Swift property names.</p></div></div>
+                    <div class="feature-card"><div class="feat-icon" style="background:#ecfdf5;color:#059669;">🔗</div><div><h3>Nested Objects</h3><p>Nested JSON objects are automatically extracted into separate named models.</p></div></div>
+                    <div class="feature-card"><div class="feat-icon" style="background:#f3e8ff;color:#7c3aed;">📦</div><div><h3>Array Support</h3><p>Handles arrays of primitives and objects, generating proper <code>[Type]</code> syntax.</p></div></div>
+                    <div class="feature-card"><div class="feat-icon" style="background:#fef9e7;color:#d97706;">↩️</div><div><h3>Swift → JSON</h3><p>Parse Swift struct/class definitions and generate a sample JSON object.</p></div></div>
+                    <div class="feature-card"><div class="feat-icon" style="background:#e8f5e9;color:#10b981;">📏</div><div><h3>Synchronized Resize</h3><p>Both editor panels resize simultaneously to stay perfectly aligned.</p></div></div>
+                    <div class="feature-card"><div class="feat-icon" style="background:#fce4ec;color:#db2777;">🔢</div><div><h3>Line Numbers</h3><p>Both panels show line numbers scrolling in sync with the code content.</p></div></div>
+                    <div class="feature-card"><div class="feat-icon" style="background:#f0f4ff;color:#3b82f6;">🔒</div><div><h3>100% Client-Side</h3><p>Your code never leaves your browser — all processing is local and private.</p></div></div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="content-section" id="faq">
+                <h2>
+                    <span class="sec-icon"><i class="ph-bold ph-question"></i></span>
+                    Frequently Asked Questions
+                </h2>
+
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">What is JSON to Swift conversion?</button>
+                        <div class="faq-answer">JSON to Swift conversion transforms a JSON data structure into Swift model types (<code>struct</code> or <code>class</code>) conforming to the <code>Codable</code> protocol, letting you decode API responses with <code>JSONDecoder</code> without any manual parsing.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">What is the difference between struct and class in Swift?</button>
+                        <div class="faq-answer">A <code>struct</code> is a value type — each assignment creates an independent copy. A <code>class</code> is a reference type — multiple variables can share the same instance. Apple recommends <code>struct</code> for data models unless you need inheritance or shared mutable state.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">What is Codable and why should I use it?</button>
+                        <div class="faq-answer"><code>Codable</code> is a Swift type alias for <code>Encodable & Decodable</code>. With it you can use <code>JSONDecoder().decode()</code> to parse JSON and <code>JSONEncoder().encode()</code> to serialize — no manual key lookups needed. It's the modern, idiomatic Swift way to handle JSON.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">What are CodingKeys and when do I need them?</button>
+                        <div class="faq-answer"><code>CodingKeys</code> is a nested enum that maps Swift property names to JSON key names. You need them when JSON uses <code>snake_case</code> (e.g., <code>first_name</code>) but you want Swift's <code>camelCase</code> (<code>firstName</code>). Enable the CodingKeys toggle to generate them automatically.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">What does making properties optional do?</button>
+                        <div class="faq-answer">Optional properties (e.g., <code>var name: String?</code>) tell <code>JSONDecoder</code> that a missing JSON key is fine — it just sets the value to <code>nil</code>. Useful for APIs where some fields may be absent in some responses.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">How are nested JSON objects handled?</button>
+                        <div class="faq-answer">Nested objects are extracted into their own Swift model types automatically. A nested <code>address</code> object produces both a <code>User</code> struct with an <code>address: Address</code> property and a separate <code>Address</code> struct — all output together.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">How does Swift Model → JSON work?</button>
+                        <div class="faq-answer">The tool parses your Swift struct/class, extracts property names and types, and generates sample JSON with sensible placeholder values (empty strings, 0 for numbers, false for booleans). Useful for creating test fixtures or API documentation from your models.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">Does this tool support root-level JSON arrays?</button>
+                        <div class="faq-answer">Yes. If the root JSON is an array, the first element determines the model structure. You can then decode the full array as <code>[RootModel]</code> using <code>JSONDecoder</code>.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">Is my data sent to any server?</button>
+                        <div class="faq-answer">No. Everything runs in your browser using JavaScript. Your JSON or Swift code is never transmitted to any server — completely private and safe for sensitive API payloads.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">How do I use the generated model in Xcode?</button>
+                        <div class="faq-answer">Click <strong>Copy</strong> or download the <code>.swift</code> file, then drag it into Xcode's project navigator. To decode: <code>let model = try JSONDecoder().decode(RootModel.self, from: jsonData)</code>. Works with Swift 4.0 and above, iOS 9+, macOS 10.12+.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                            <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                            <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                            <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                            <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                            <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                            <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                            <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                            <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                            <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                            <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                            <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                            <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                            <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- TOAST -->
+    <div class="notif" id="notif"></div>
+
+    <script src="js/data.js"></script>
+
+    <script>
+
+        if (typeof toolsData !== 'undefined') {
+
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+
+            toolsData.length = 0;
+
+            toolsData.push(...converters);
+
+        }
+
+    </script>
+    <script src="js/json-to-swift.js"></script>
+    <script src="js/script.js"></script>
+    
+    <script>
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+    </script>
+</body>
+
+</html>

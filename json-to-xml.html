@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Free online JSON to XML and XML to JSON converter tool. Convert between JSON and XML formats instantly with a user-friendly interface. Features include syntax highlighting, error detection, and downloadable results.">
+    <meta name="keywords"
+        content="JSON to XML converter, XML to JSON converter, JSON converter, XML converter, online converter tool, data conversion, JSON parser, XML parser, XML generator">
+    <meta name="author" content="DevToolsHub">
+    <meta property="og:title" content="JSON ⇄ XML Converter - Free Online Tool">
+    <meta property="og:description"
+        content="Convert between JSON and XML formats instantly with our free online tool. Simple, fast, and user-friendly.">
+    <meta property="og:type" content="website">
+    <title>JSON ⇄ XML Converter - Free Online Tool | Convert JSON to XML and XML to JSON</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code&display=swap"
+        rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* Tool Specific Styles */
+        .tool-section {
+            background: var(--color-bg-surface);
+            border: 2px solid var(--border);
+            border-radius: var(--border-radius-md);
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .conversion-mode {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .mode-btn {
+            padding: 12px 35px;
+            font-size: 16px;
+            font-weight: 600;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--color-bg-surface);
+            color: var(--color-text-muted);
+        }
+
+        .mode-btn:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            transform: translateY(-2px);
+        }
+
+        .mode-btn.active {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 968px) {
+            .editor-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .editor-wrapper {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0;
+            padding: 12px 16px;
+            background: var(--color-bg-subtle);
+            border-bottom: 1px solid var(--border);
+            border-radius: 0;
+        }
+
+        .editor-title {
+            font-weight: 600;
+            font-size: 1.0em;
+            color: var(--color-text-main);
+        }
+
+        .resize-controls {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .resize-btn {
+            background: var(--color-bg-hover);
+            color: var(--color-text-main);
+            border: 1px solid var(--border);
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .resize-btn:hover {
+            background: var(--color-border);
+            transform: scale(1.05);
+        }
+
+        .textarea-wrapper {
+            position: relative;
+            display: flex;
+            border: none;
+            border-radius: 0;
+            overflow: hidden;
+            background: var(--color-bg-base);
+            height: auto;
+        }
+
+        .line-numbers {
+            background: var(--color-bg-subtle);
+            color: var(--color-text-muted);
+            padding: 15px 10px;
+            text-align: right;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            user-select: none;
+            border-right: 1px solid var(--border);
+            overflow-y: hidden;
+            overflow-x: hidden;
+            min-width: 50px;
+            white-space: pre;
+            height: 400px;
+        }
+
+        textarea {
+            flex: 1;
+            padding: 15px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            border: none;
+            outline: none;
+            resize: none;
+            min-height: 400px;
+            height: 400px;
+            background: var(--color-bg-base);
+            color: var(--color-text-main);
+            overflow: auto;
+            white-space: pre;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 25px;
+            padding: 20px;
+            border-top: 2px dashed var(--border);
+        }
+
+        .btn-action {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-convert {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-convert:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-clear {
+            background: var(--color-danger);
+            color: white;
+        }
+
+        .btn-clear:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-copy {
+            background: var(--color-success);
+            color: white;
+        }
+
+        .btn-copy:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-download {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-download:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-sample {
+            background: var(--color-warning);
+            color: #333;
+        }
+
+        .btn-sample:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.3s ease;
+            font-weight: 500;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        [data-theme="dark"] .alert-success {
+            background: #1b3320;
+            border-color: #234d28;
+            color: #c8e6c9;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        [data-theme="dark"] .alert-error {
+            background: #3e1f1f;
+            border-color: #5c2b2b;
+            color: #ffcdd2;
+        }
+
+        /* Content Sections */
+        .content-section {
+            background: var(--color-bg-surface);
+            border: 2px solid var(--border);
+            border-radius: var(--border-radius-md);
+            padding: 32px;
+            margin-bottom: 32px;
+            margin-right: 300px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        @media (max-width: 1200px) {
+            .content-section {
+                margin-right: 0;
+            }
+        }
+
+        .content-section h2 {
+            margin-bottom: 20px;
+            color: var(--color-text-main);
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .content-section h3 {
+            margin: 24px 0 16px;
+            color: var(--color-text-main);
+            font-size: 1.25rem;
+            border-left: 4px solid var(--color-primary);
+            padding-left: 10px;
+        }
+
+        .content-section p,
+        .content-section li {
+            color: var(--color-text-muted);
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .content-section ul,
+        .content-section ol {
+            margin-left: 20px;
+            margin-bottom: 16px;
+        }
+
+        /* FAQs */
+        .faq-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            background: var(--color-bg-surface);
+            transition: border-color 0.3s;
+        }
+
+        .faq-item:hover {
+            border-color: var(--color-primary);
+        }
+
+        .faq-question {
+            background: var(--color-bg-subtle);
+            padding: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--color-text-main);
+            transition: background 0.3s;
+        }
+
+        .faq-question:hover {
+            background: var(--color-bg-hover);
+        }
+
+        .faq-answer {
+            padding: 0 16px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            color: var(--color-text-muted);
+            line-height: 1.7;
+        }
+
+        .faq-answer.active {
+            max-height: 500px;
+            border-top: 1px solid var(--border);
+            padding: 16px;
+        }
+
+        .faq-question::after {
+            content: '+';
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+
+        .faq-question.active::after {
+            transform: rotate(45deg);
+        }
+    </style>
+
+    <!-- Theme Script -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+        .app-layout {
+            margin-top: var(--header-height);
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            
+
+            <div class="brand">
+                <a href="index.html" class="brand-link"
+                    style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        
+
+        
+
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>🔄 JSON ⇄ XML Converter</h1>
+                    <p class="subtitle">Convert between JSON and XML formats instantly and effortlessly</p>
+                </div>
+            </div>
+
+            <div class="tool-section">
+                <div id="alert" class="alert"></div>
+
+                <div class="conversion-mode">
+                    <button class="mode-btn active" id="jsonToXmlBtn" onclick="setConversionMode('jsonToXml')">
+                        JSON → XML
+                    </button>
+                    <button class="mode-btn" id="xmlToJsonBtn" onclick="setConversionMode('xmlToJson')">
+                        XML → JSON
+                    </button>
+                </div>
+
+                <div class="editor-container">
+                    <div class="editor-wrapper">
+                        <div class="editor-header">
+                            <span class="editor-title" id="inputTitle">JSON Input</span>
+                            <div class="resize-controls">
+                                <button class="resize-btn" onclick="resizeTextarea('jsonInput', 'increase')"
+                                    title="Increase size">+</button>
+                                <button class="resize-btn" onclick="resizeTextarea('jsonInput', 'decrease')"
+                                    title="Decrease size">−</button>
+                            </div>
+                        </div>
+                        <div class="textarea-wrapper">
+                            <div id="jsonLineNumbers" class="line-numbers">1</div>
+                            <textarea id="jsonInput" placeholder="Paste your JSON here..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="editor-wrapper">
+                        <div class="editor-header">
+                            <span class="editor-title" id="outputTitle">XML Output</span>
+                            <div class="resize-controls">
+                                <button class="resize-btn" onclick="resizeTextarea('xmlOutput', 'increase')"
+                                    title="Increase size">+</button>
+                                <button class="resize-btn" onclick="resizeTextarea('xmlOutput', 'decrease')"
+                                    title="Decrease size">−</button>
+                            </div>
+                        </div>
+                        <div class="textarea-wrapper">
+                            <div id="xmlLineNumbers" class="line-numbers">1</div>
+                            <textarea id="xmlOutput" placeholder="XML output will appear here..." readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-action btn-sample" onclick="loadSample()">📝 Load Sample</button>
+                    <button class="btn-action btn-convert" id="convertBtn" onclick="convert()">🔄 Convert to
+                        XML</button>
+                    <button class="btn-action btn-copy" onclick="copyToClipboard()">📋 Copy Output</button>
+                    <button class="btn-action btn-download" id="downloadBtn" onclick="downloadFile()">💾 Download
+                        XML</button>
+                    <button class="btn-action btn-clear" onclick="clearAll()">🗑️ Clear All</button>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2>How to Use JSON ⇄ XML Converter</h2>
+                <p>Converting between JSON and XML is simple and straightforward with our online tool. Follow these easy
+                    steps to convert your data:</p>
+
+                <h3>Step-by-Step Guide:</h3>
+                <ol>
+                    <li><strong>Select Conversion Mode:</strong> Choose between "JSON → XML" or "XML → JSON" using the
+                        toggle buttons at the top of the converter.</li>
+                    <li><strong>Paste Your Data:</strong> Copy your JSON or XML data and paste it into the left text
+                        box. You can also click the "Load Sample" button to see an example.</li>
+                    <li><strong>Convert:</strong> Click the "Convert" button in the middle. The tool will automatically
+                        parse your data and convert it to the target format.</li>
+                    <li><strong>Review Output:</strong> The converted output will appear in the right text box. Review
+                        the output to ensure it meets your requirements.</li>
+                    <li><strong>Copy or Download:</strong> Use the "Copy Output" button to copy the result to your
+                        clipboard, or click "Download" to save it as a file on your device.</li>
+                    <li><strong>Adjust Size:</strong> Use the + and − buttons above each text box to increase or
+                        decrease the viewing area as needed.</li>
+                </ol>
+
+                <h3>Features:</h3>
+                <ul>
+                    <li><strong>Bidirectional Conversion:</strong> Convert JSON to XML and XML to JSON with a single
+                        tool</li>
+                    <li><strong>Instant Conversion:</strong> Convert data in real-time with a single click</li>
+                    <li><strong>Line Numbers:</strong> Both input and output areas have line numbers for easy navigation
+                    </li>
+                    <li><strong>Resizable Boxes:</strong> Adjust the size of text boxes simultaneously to fit your
+                        screen and preferences</li>
+                    <li><strong>Error Detection:</strong> The tool validates your data and provides helpful error
+                        messages if the format is incorrect</li>
+                    <li><strong>Download Option:</strong> Save your converted file directly to your computer</li>
+                    <li><strong>Copy to Clipboard:</strong> Quickly copy the output with one click</li>
+                    <li><strong>Mobile Friendly:</strong> Works perfectly on smartphones, tablets, and desktops</li>
+                    <li><strong>No Registration:</strong> Use the tool freely without signing up or creating an account
+                    </li>
+                </ul>
+
+                <h3>What is JSON?</h3>
+                <p>JSON (JavaScript Object Notation) is a lightweight data-interchange format that is easy for humans to
+                    read and write, and easy for machines to parse and generate. It is based on a subset of JavaScript
+                    and is commonly used for transmitting data between a server and web application.</p>
+
+                <h3>What is XML?</h3>
+                <p>XML (Extensible Markup Language) is a markup language that defines a set of rules for encoding
+                    documents in a format that is both human-readable and machine-readable. XML is widely used for data
+                    representation, storage, and transmission across different systems and platforms.</p>
+
+                <h3>Why Convert Between JSON and XML?</h3>
+                <p>There are several reasons you might need to convert between JSON and XML:</p>
+                <ul>
+                    <li>Legacy systems that only accept XML format</li>
+                    <li>Modern APIs that prefer JSON over XML</li>
+                    <li>Integration with enterprise applications that use XML</li>
+                    <li>SOAP web services that require XML input</li>
+                    <li>REST APIs that work with JSON data</li>
+                    <li>Data transformation for specific business requirements</li>
+                    <li>Cross-platform data exchange where different formats are standards</li>
+                </ul>
+            </div>
+
+            <div class="content-section">
+                <h2>Frequently Asked Questions (FAQs)</h2>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">Q: Is this JSON ⇄ XML converter free to use?
+                    </div>
+                    <div class="faq-answer">A: Yes, our JSON to XML and XML to JSON converter is completely free to use.
+                        There are no hidden charges, registration requirements, or usage limits. You can convert as many
+                        files as you need in both directions.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">Q: Is my data safe when using this converter?
+                    </div>
+                    <div class="faq-answer">A: Absolutely! All conversions happen locally in your browser. Your data is
+                        never uploaded to our servers or stored anywhere. Once you close the page, your data is
+                        completely gone.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">Q: What happens if my JSON or XML is invalid?
+                    </div>
+                    <div class="faq-answer">A: If your data is invalid or contains syntax errors, the tool will display
+                        an error message explaining what went wrong. Check your data format and try again. You can use
+                        the "Load Sample" button to see a valid example.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">Q: Can I convert large JSON or XML files?</div>
+                    <div class="faq-answer">A: Yes, you can convert large files. However, extremely large files (several
+                        megabytes) may take a few moments to process depending on your device's performance. For best
+                        results, we recommend files under 5MB.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">Q: How do I resize the text boxes?</div>
+                    <div class="faq-answer">A: Use the + and − buttons located above each text box. Clicking these
+                        buttons will increase or decrease the height of both input and output boxes simultaneously,
+                        making it easier to work with your data.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">Q: Does this tool work on mobile devices?</div>
+                    <div class="faq-answer">A: Yes! Our converter is fully responsive and works seamlessly on all
+                        devices including smartphones, tablets, laptops, and desktop computers. The interface
+                        automatically adjusts to your screen size.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">Q: Can I convert both JSON to XML and XML to
+                        JSON?</div>
+                    <div class="faq-answer">A: Yes! This tool supports bidirectional conversion. Simply use the toggle
+                        buttons at the top to switch between "JSON → XML" and "XML → JSON" modes.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">Q: What JSON and XML formats are supported?
+                    </div>
+                    <div class="faq-answer">A: The tool supports all standard JSON formats (objects, arrays, nested
+                        structures, strings, numbers, booleans, null values) and standard XML formats (elements,
+                        attributes, nested structures, CDATA sections). Complex nested structures are handled correctly
+                        in both directions.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">Q: How do I download the converted file?</div>
+                    <div class="faq-answer">A: After converting your data, simply click the "Download" button. The file
+                        will be saved to your device's default download location with an appropriate filename
+                        (converted.xml or converted.json).</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">Q: Can I use this tool offline?</div>
+                    <div class="faq-answer">A: Once the page is loaded, the conversion happens entirely in your browser
+                        using JavaScript. However, you need an internet connection to initially load the page. You can
+                        save the page for offline use if needed.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">Q: Will XML attributes be preserved during
+                        conversion?</div>
+                    <div class="faq-answer">A: When converting XML to JSON, attributes are preserved as properties with
+                        an "@" prefix. When converting JSON to XML, the tool intelligently handles nested structures and
+                        creates proper XML elements.</div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">Q: What happens to XML CDATA sections?</div>
+                    <div class="faq-answer">A: CDATA sections in XML are properly parsed and their content is preserved
+                        when converting to JSON. The text content is extracted and included in the JSON output.</div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                            <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                            <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                            <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                            <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                            <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                            <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                            <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                            <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                            <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                            <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                            <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                            <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                            <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script>
+        if (typeof toolsData !== 'undefined') {
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+            toolsData.length = 0;
+            toolsData.push(...converters);
+        }
+    </script>
+    <script src="js/script.js"></script>
+
+    <script>
+        // Custom FAQ Toggle
+        function toggleFaq(element) {
+            const answer = element.nextElementSibling;
+            const isOpen = answer.classList.contains('active');
+
+            // Close all others
+            document.querySelectorAll('.faq-answer').forEach(item => { item.classList.remove('active'); });
+            document.querySelectorAll('.faq-question').forEach(item => { item.classList.remove('active'); });
+
+            if (!isOpen) {
+                answer.classList.add('active');
+                element.classList.add('active');
+            }
+        }
+
+        // --- USER LOGIC START ---
+
+        // Conversion mode tracker
+        let conversionMode = 'jsonToXml'; // Default mode
+
+        // Initialize line numbers on page load
+        window.addEventListener('load', function () {
+            updateLineNumbers('jsonInput', 'jsonLineNumbers');
+            updateLineNumbers('xmlOutput', 'xmlLineNumbers');
+        });
+
+        // Set conversion mode
+        function setConversionMode(mode) {
+            conversionMode = mode;
+
+            // Update button states
+            document.getElementById('jsonToXmlBtn').classList.remove('active');
+            document.getElementById('xmlToJsonBtn').classList.remove('active');
+
+            if (mode === 'jsonToXml') {
+                document.getElementById('jsonToXmlBtn').classList.add('active');
+                document.getElementById('inputTitle').textContent = 'JSON Input';
+                document.getElementById('outputTitle').textContent = 'XML Output';
+                document.getElementById('jsonInput').placeholder = 'Paste your JSON here...';
+                document.getElementById('xmlOutput').placeholder = 'XML output will appear here...';
+                document.getElementById('convertBtn').textContent = '🔄 Convert to XML';
+                document.getElementById('downloadBtn').textContent = '💾 Download XML';
+            } else {
+                document.getElementById('xmlToJsonBtn').classList.add('active');
+                document.getElementById('inputTitle').textContent = 'XML Input';
+                document.getElementById('outputTitle').textContent = 'JSON Output';
+                document.getElementById('jsonInput').placeholder = 'Paste your XML here...';
+                document.getElementById('xmlOutput').placeholder = 'JSON output will appear here...';
+                document.getElementById('convertBtn').textContent = '🔄 Convert to JSON';
+                document.getElementById('downloadBtn').textContent = '💾 Download JSON';
+            }
+
+            // Clear both fields when switching modes
+            clearAll();
+        }
+
+        // Update line numbers for textarea
+        function updateLineNumbers(textareaId, lineNumbersId) {
+            const textarea = document.getElementById(textareaId);
+            const lineNumbers = document.getElementById(lineNumbersId);
+
+            function updateNumbers() {
+                const lines = textarea.value.split('\n').length;
+                let lineNumbersText = '';
+                for (let i = 1; i <= lines; i++) {
+                    lineNumbersText += i + '\n';
+                }
+                lineNumbers.textContent = lineNumbersText;
+
+                // Sync heights
+                const textareaHeight = textarea.offsetHeight;
+                lineNumbers.style.height = textareaHeight + 'px';
+            }
+
+            // Re-bind to ensure it works on input
+            updateNumbers();
+
+            // Synchronize scrolling
+            textarea.onscroll = function () {
+                lineNumbers.scrollTop = textarea.scrollTop;
+            };
+        }
+
+        // Resize textarea functionality
+        function resizeTextarea(textareaId, action) {
+            const jsonTextarea = document.getElementById('jsonInput');
+            const xmlTextarea = document.getElementById('xmlOutput');
+            const jsonLineNumbers = document.getElementById('jsonLineNumbers');
+            const xmlLineNumbers = document.getElementById('xmlLineNumbers');
+
+            const currentHeight = parseInt(window.getComputedStyle(jsonTextarea).height);
+            let newHeight;
+
+            if (action === 'increase') {
+                newHeight = currentHeight + 50;
+            } else if (action === 'decrease') {
+                newHeight = Math.max(200, currentHeight - 50); // Minimum height 200px
+            }
+
+            // Apply the same height to both textareas and line numbers simultaneously
+            jsonTextarea.style.height = newHeight + 'px';
+            xmlTextarea.style.height = newHeight + 'px';
+            jsonLineNumbers.style.height = newHeight + 'px';
+            xmlLineNumbers.style.height = newHeight + 'px';
+
+            // Ensure min-height is also updated for consistency
+            jsonTextarea.style.minHeight = newHeight + 'px';
+            xmlTextarea.style.minHeight = newHeight + 'px';
+        }
+
+        // Show alert message
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = 'alert alert-' + type;
+            alert.style.display = 'block';
+
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 4000);
+        }
+
+        // Universal convert function
+        function convert() {
+            if (conversionMode === 'jsonToXml') {
+                convertJSONtoXML();
+            } else {
+                convertXMLtoJSON();
+            }
+        }
+
+        // Convert JSON to XML
+        function convertJSONtoXML() {
+            const jsonInput = document.getElementById('jsonInput').value.trim();
+            const xmlOutput = document.getElementById('xmlOutput');
+
+            if (!jsonInput) {
+                showAlert('Please enter JSON data to convert!', 'error');
+                return;
+            }
+
+            try {
+                const jsonObj = JSON.parse(jsonInput);
+                const xml = jsonToXml(jsonObj);
+                xmlOutput.value = formatXML(xml);
+                updateLineNumbers('xmlOutput', 'xmlLineNumbers');
+                showAlert('Conversion successful! ✓', 'success');
+            } catch (error) {
+                showAlert('Invalid JSON format: ' + error.message, 'error');
+                xmlOutput.value = '';
+            }
+        }
+
+        // Convert JSON object to XML string
+        function jsonToXml(obj, rootName = 'root') {
+            let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+            xml += '<' + rootName + '>';
+            xml += processNode(obj);
+            xml += '</' + rootName + '>';
+            return xml;
+        }
+
+        // Process each node recursively
+        function processNode(obj) {
+            let xml = '';
+
+            if (obj === null || obj === undefined) {
+                return '';
+            }
+
+            if (typeof obj === 'object') {
+                if (Array.isArray(obj)) {
+                    obj.forEach(item => {
+                        xml += '<item>';
+                        xml += processNode(item);
+                        xml += '</item>';
+                    });
+                } else {
+                    for (let key in obj) {
+                        if (obj.hasOwnProperty(key)) {
+                            const sanitizedKey = key.replace(/[^a-zA-Z0-9_-]/g, '_');
+                            xml += '<' + sanitizedKey + '>';
+                            xml += processNode(obj[key]);
+                            xml += '</' + sanitizedKey + '>';
+                        }
+                    }
+                }
+            } else {
+                xml += escapeXML(String(obj));
+            }
+
+            return xml;
+        }
+
+        // Escape special XML characters
+        function escapeXML(str) {
+            return str.replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&apos;');
+        }
+
+        // Format XML with proper indentation
+        function formatXML(xml) {
+            const PADDING = '  ';
+            const reg = /(>)(<)(\/*)/g;
+            let pad = 0;
+
+            xml = xml.replace(reg, '$1\n$2$3');
+
+            return xml.split('\n').map((node) => {
+                let indent = 0;
+                if (node.match(/.+<\/\w[^>]*>$/)) {
+                    indent = 0;
+                } else if (node.match(/^<\/\w/)) {
+                    if (pad !== 0) {
+                        pad -= 1;
+                    }
+                } else if (node.match(/^<\w[^>]*[^\/]>.*$/)) {
+                    indent = 1;
+                } else {
+                    indent = 0;
+                }
+
+                const padding = PADDING.repeat(pad);
+                pad += indent;
+
+                return padding + node;
+            }).join('\n');
+        }
+
+        // Convert XML to JSON
+        function convertXMLtoJSON() {
+            const xmlInput = document.getElementById('jsonInput').value.trim();
+            const jsonOutput = document.getElementById('xmlOutput');
+
+            if (!xmlInput) {
+                showAlert('Please enter XML data to convert!', 'error');
+                return;
+            }
+
+            try {
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlInput, 'text/xml');
+
+                // Check for parsing errors
+                const parseError = xmlDoc.querySelector('parsererror');
+                if (parseError) {
+                    throw new Error('Invalid XML format');
+                }
+
+                const json = xmlToJson(xmlDoc.documentElement);
+                jsonOutput.value = JSON.stringify(json, null, 2);
+                updateLineNumbers('xmlOutput', 'xmlLineNumbers');
+                showAlert('Conversion successful! ✓', 'success');
+            } catch (error) {
+                showAlert('Invalid XML format: ' + error.message, 'error');
+                jsonOutput.value = '';
+            }
+        }
+
+        // Convert XML node to JSON object
+        function xmlToJson(xml) {
+            let obj = {};
+
+            // Handle attributes
+            if (xml.attributes && xml.attributes.length > 0) {
+                for (let i = 0; i < xml.attributes.length; i++) {
+                    const attribute = xml.attributes[i];
+                    obj['@' + attribute.nodeName] = attribute.nodeValue;
+                }
+            }
+
+            // Handle child nodes
+            if (xml.hasChildNodes()) {
+                for (let i = 0; i < xml.childNodes.length; i++) {
+                    const child = xml.childNodes[i];
+                    const nodeName = child.nodeName;
+
+                    if (child.nodeType === 1) { // Element node
+                        if (typeof obj[nodeName] === 'undefined') {
+                            obj[nodeName] = xmlToJson(child);
+                        } else {
+                            if (!Array.isArray(obj[nodeName])) {
+                                const old = obj[nodeName];
+                                obj[nodeName] = [old];
+                            }
+                            obj[nodeName].push(xmlToJson(child));
+                        }
+                    } else if (child.nodeType === 3) { // Text node
+                        const text = child.nodeValue.trim();
+                        if (text) {
+                            if (Object.keys(obj).length === 0) {
+                                return text;
+                            } else {
+                                obj['#text'] = text;
+                            }
+                        }
+                    } else if (child.nodeType === 4) { // CDATA section
+                        const text = child.nodeValue;
+                        if (Object.keys(obj).length === 0) {
+                            return text;
+                        } else {
+                            obj['#cdata'] = text;
+                        }
+                    }
+                }
+            }
+
+            // If object has no keys, return empty string
+            if (Object.keys(obj).length === 0) {
+                return '';
+            }
+
+            // If object only has #text, return the text value
+            if (Object.keys(obj).length === 1 && obj['#text']) {
+                return obj['#text'];
+            }
+
+            return obj;
+        }
+
+        // Load sample data
+        function loadSample() {
+            if (conversionMode === 'jsonToXml') {
+                const sampleJSON = {
+                    "name": "John Doe",
+                    "age": 30,
+                    "email": "john.doe@example.com",
+                    "address": {
+                        "street": "123 Main St",
+                        "city": "New York",
+                        "zipcode": "10001",
+                        "country": "USA"
+                    },
+                    "phoneNumbers": [
+                        {
+                            "type": "home",
+                            "number": "212-555-1234"
+                        },
+                        {
+                            "type": "mobile",
+                            "number": "646-555-5678"
+                        }
+                    ],
+                    "isActive": true,
+                    "balance": 1250.50
+                };
+
+                document.getElementById('jsonInput').value = JSON.stringify(sampleJSON, null, 2);
+                updateLineNumbers('jsonInput', 'jsonLineNumbers');
+                showAlert('Sample JSON loaded successfully!', 'success');
+            } else {
+                const sampleXML = `<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <name>John Doe</name>
+  <age>30</age>
+  <email>john.doe@example.com</email>
+  <address>
+    <street>123 Main St</street>
+    <city>New York</city>
+    <zipcode>10001</zipcode>
+    <country>USA</country>
+  </address>
+  <phoneNumbers>
+    <item>
+      <type>home</type>
+      <number>212-555-1234</number>
+    </item>
+    <item>
+      <type>mobile</type>
+      <number>646-555-5678</number>
+    </item>
+  </phoneNumbers>
+  <isActive>true</isActive>
+  <balance>1250.50</balance>
+</root>`;
+
+                document.getElementById('jsonInput').value = sampleXML;
+                updateLineNumbers('jsonInput', 'jsonLineNumbers');
+                showAlert('Sample XML loaded successfully!', 'success');
+            }
+        }
+
+        // Copy output to clipboard
+        function copyToClipboard() {
+            const xmlOutput = document.getElementById('xmlOutput');
+
+            if (!xmlOutput.value) {
+                const outputType = conversionMode === 'jsonToXml' ? 'XML' : 'JSON';
+                showAlert(`No ${outputType} to copy! Please convert first.`, 'error');
+                return;
+            }
+
+            xmlOutput.select();
+            document.execCommand('copy');
+            showAlert('Output copied to clipboard! ✓', 'success');
+        }
+
+        // Download file
+        function downloadFile() {
+            const output = document.getElementById('xmlOutput').value;
+
+            if (!output) {
+                const outputType = conversionMode === 'jsonToXml' ? 'XML' : 'JSON';
+                showAlert(`No ${outputType} to download! Please convert first.`, 'error');
+                return;
+            }
+
+            let mimeType, fileName;
+            if (conversionMode === 'jsonToXml') {
+                mimeType = 'application/xml';
+                fileName = 'converted.xml';
+            } else {
+                mimeType = 'application/json';
+                fileName = 'converted.json';
+            }
+
+            const blob = new Blob([output], { type: mimeType });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            showAlert('File downloaded successfully! ✓', 'success');
+        }
+
+        // Clear all inputs
+        function clearAll() {
+            document.getElementById('jsonInput').value = '';
+            document.getElementById('xmlOutput').value = '';
+            updateLineNumbers('jsonInput', 'jsonLineNumbers');
+            updateLineNumbers('xmlOutput', 'xmlLineNumbers');
+            showAlert('All fields cleared!', 'success');
+        }
+
+        // Listeners
+        document.getElementById('jsonInput').addEventListener('input', () => updateLineNumbers('jsonInput', 'jsonLineNumbers'));
+    </script>
+</body>
+
+</html>

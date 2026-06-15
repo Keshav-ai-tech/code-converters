@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Converter Tool - Transform Text to Any Case Format</title>
+    <meta name="description"
+        content="Free online case converter tool to transform text into sentence case, lowercase, uppercase, title case, camelCase, snake_case, and more. Fast, simple, and easy to use with advanced features.">
+    <meta name="keywords"
+        content="case converter, text converter, uppercase, lowercase, title case, camel case, snake case, text transformation tool, reverse text, remove spaces">
+    <meta name="author" content="Case Converter Tool">
+    <meta property="og:title" content="Advanced Case Converter Tool - Transform Text Instantly">
+    <meta property="og:description"
+        content="Convert text to any case format with our free online tool. Support for 10+ case styles including camelCase, snake_case, and more with advanced features.">
+    <meta property="og:type" content="website">
+
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Tool Specific Styles -->
+    <style>
+        .tool-wrapper {
+            background-color: var(--color-bg-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-md);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--color-text-main);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--color-primary);
+            font-size: 1.25rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 250px;
+            padding: 16px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            resize: vertical;
+            background: var(--color-bg-base);
+            color: var(--color-text-main);
+            line-height: 1.6;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        textarea:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 2px var(--color-primary-light);
+        }
+
+        /* Button Grid */
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .convert-btn {
+            padding: 12px 16px;
+            background-color: var(--color-bg-subtle);
+            color: var(--color-text-main);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.1s;
+            text-align: center;
+        }
+
+        .convert-btn:hover {
+            background-color: var(--color-bg-hover);
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            transform: translateY(-1px);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+        }
+
+        /* Primary Action */
+        .action-btn.primary {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background-color: var(--color-primary-hover);
+            transform: translateY(-1px);
+        }
+
+        /* Secondary Actions */
+        .action-btn.secondary {
+            background-color: var(--color-bg-subtle);
+            color: var(--color-text-main);
+            border-color: var(--color-border);
+        }
+
+        .action-btn.secondary:hover {
+            background-color: var(--color-bg-hover);
+            transform: translateY(-1px);
+        }
+
+        /* Advanced Options */
+        .advanced-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .checkbox-option:hover {
+            background: var(--color-bg-hover);
+        }
+
+        .checkbox-option input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--color-primary);
+        }
+
+        .checkbox-option label {
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: var(--color-text-main);
+            user-select: none;
+        }
+
+        /* Statistics */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            padding: 20px;
+            background: var(--color-bg-subtle);
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            font-weight: 500;
+        }
+
+        /* Documentation & Features */
+        .info-container {
+            max-width: 900px;
+            margin: 0 auto;
+            margin-right: 300px;
+            margin-left: 0;
+        }
+
+        @media (max-width: 1200px) {
+            .info-container {
+                margin-right: auto;
+                margin-left: auto;
+            }
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .feature-item {
+            background: var(--color-bg-surface);
+            padding: 24px;
+            border-radius: var(--border-radius-md);
+            border: 1px solid var(--color-border);
+            transition: transform 0.2s;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--color-primary);
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .feature-item h3 {
+            font-size: 1.1rem;
+            color: var(--color-text-main);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .feature-item p {
+            font-size: 0.95rem;
+            color: var(--color-text-muted);
+            line-height: 1.6;
+        }
+
+        .guide-section,
+        .faq-section {
+            background: var(--color-bg-surface);
+            border-radius: var(--border-radius-md);
+            padding: 32px;
+            margin-bottom: 40px;
+            border: 1px solid var(--color-border);
+        }
+
+        .guide-section h2,
+        .faq-section h2 {
+            font-size: 1.5rem;
+            color: var(--color-text-main);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .step:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            background: var(--color-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .step-content h3 {
+            font-size: 1.1rem;
+            color: var(--color-text-main);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .step-content p {
+            color: var(--color-text-muted);
+            line-height: 1.6;
+        }
+
+        /* FAQ */
+        .faq-item {
+            border-bottom: 1px solid var(--color-border);
+            padding: 20px 0;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--color-text-main);
+            font-size: 1.05rem;
+            gap: 16px;
+        }
+
+        .faq-question:hover {
+            color: var(--color-primary);
+        }
+
+        .faq-icon-arrow {
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-icon-arrow {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            color: var(--color-text-muted);
+            line-height: 1.7;
+            margin-top: 0;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 500px;
+            margin-top: 16px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 12px 24px;
+            border-radius: 6px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            font-weight: 500;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            background-color: var(--color-success);
+        }
+
+        .toast.error {
+            background-color: var(--color-danger);
+        }
+
+        .toast.warning {
+            background-color: #f59e0b;
+        }
+
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+
+    <!-- Theme Script -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+        .app-layout {
+            margin-top: var(--header-height);
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            <!-- Mobile Menu Toggle -->
+            
+
+            <div class="brand">
+                <a href="index.html" class="brand-link"
+                    style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+                <!-- Search Result Dropdown will be injected here -->
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        
+        
+
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>Case Converter Tool</h1>
+                    <p class="subtitle">Transform your text into any case format instantly with advanced features.</p>
+                </div>
+            </div>
+
+            <div class="tool-wrapper">
+                <section class="section">
+                    <h2 class="section-title">
+                        <i class="ph ph-pencil-simple"></i> Enter Your Text
+                    </h2>
+                    <textarea id="inputText"
+                        placeholder="Type or paste your text here to convert it to any case format..."
+                        aria-label="Text input for case conversion" spellcheck="false"></textarea>
+                </section>
+
+                <section class="section">
+                    <h2 class="section-title">
+                        <i class="ph ph-arrows-clockwise"></i> Choose Conversion Type
+                    </h2>
+                    <div class="button-grid">
+                        <button class="convert-btn" onclick="convertCase('sentence')">Sentence case</button>
+                        <button class="convert-btn" onclick="convertCase('lower')">lower case</button>
+                        <button class="convert-btn" onclick="convertCase('upper')">UPPER CASE</button>
+                        <button class="convert-btn" onclick="convertCase('capital')">Capitalized Case</button>
+                        <button class="convert-btn" onclick="convertCase('title')">Title Case</button>
+                        <button class="convert-btn" onclick="convertCase('camel')">camelCase</button>
+                        <button class="convert-btn" onclick="convertCase('pascal')">PascalCase</button>
+                        <button class="convert-btn" onclick="convertCase('snake')">snake_case</button>
+                        <button class="convert-btn" onclick="convertCase('kebab')">kebab-case</button>
+                        <button class="convert-btn" onclick="convertCase('toggle')">tOGGLE cASE</button>
+                        <button class="convert-btn" onclick="convertCase('alternating')">aLtErNaTiNg</button>
+                        <button class="convert-btn" onclick="convertCase('inverse')">iNVERSE cASE</button>
+                        <button class="convert-btn" onclick="convertCase('dot')">dot.case</button>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2 class="section-title">
+                        <i class="ph ph-gear"></i> Advanced Options
+                    </h2>
+                    <div class="advanced-options">
+                        <div class="checkbox-option" onclick="document.getElementById('removeSpaces').click()">
+                            <input type="checkbox" id="removeSpaces"
+                                onchange="applyAdvancedOptions(); event.stopPropagation()">
+                            <label for="removeSpaces">Remove Extra Spaces</label>
+                        </div>
+                        <div class="checkbox-option" onclick="document.getElementById('removeNumbers').click()">
+                            <input type="checkbox" id="removeNumbers"
+                                onchange="applyAdvancedOptions(); event.stopPropagation()">
+                            <label for="removeNumbers">Remove Numbers</label>
+                        </div>
+                        <div class="checkbox-option" onclick="document.getElementById('removeSpecial').click()">
+                            <input type="checkbox" id="removeSpecial"
+                                onchange="applyAdvancedOptions(); event.stopPropagation()">
+                            <label for="removeSpecial">Remove Special Characters</label>
+                        </div>
+                        <div class="checkbox-option" onclick="document.getElementById('trimLines').click()">
+                            <input type="checkbox" id="trimLines"
+                                onchange="applyAdvancedOptions(); event.stopPropagation()">
+                            <label for="trimLines">Trim Line Breaks</label>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2 class="section-title">
+                        <i class="ph ph-lightning"></i> Quick Actions
+                    </h2>
+                    <div class="action-buttons">
+                        <button class="action-btn primary" onclick="copyText()">
+                            <i class="ph ph-copy"></i> Copy Text
+                        </button>
+                        <button class="action-btn secondary" onclick="clearText()">
+                            <i class="ph ph-trash"></i> Clear
+                        </button>
+                        <button class="action-btn secondary" onclick="downloadText()">
+                            <i class="ph ph-download"></i> Download
+                        </button>
+                        <button class="action-btn secondary" onclick="reverseText()">
+                            <i class="ph ph-arrows-left-right"></i> Reverse
+                        </button>
+                        <button class="action-btn secondary" onclick="undoLast()">
+                            <i class="ph ph-arrow-u-up-left"></i> Undo
+                        </button>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2 class="section-title">
+                        <i class="ph ph-chart-bar"></i> Text Statistics
+                    </h2>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-number" id="charCount">0</span>
+                            <div class="stat-label">Characters</div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="charNoSpace">0</span>
+                            <div class="stat-label">No Spaces</div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="wordCount">0</span>
+                            <div class="stat-label">Words</div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="sentenceCount">0</span>
+                            <div class="stat-label">Sentences</div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="lineCount">0</span>
+                            <div class="stat-label">Lines</div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="readTime">0</span>
+                            <div class="stat-label">Read Time (min)</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="info-container">
+                <div class="guide-section">
+                    <h2><i class="ph ph-book-open"></i> How to Use the Case Converter Tool</h2>
+                    <div class="guide-steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h3>Enter or Paste Your Text</h3>
+                                <p>Type or paste the text you want to convert into the text area. You can enter any
+                                    amount of text - from a single word to entire paragraphs or documents.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h3>Select Conversion Type</h3>
+                                <p>Click on any of the 13 conversion buttons to instantly transform your text. You can
+                                    try different formats until you find the one that suits your needs.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h3>Apply Advanced Options (Optional)</h3>
+                                <p>Use the checkboxes to remove extra spaces, numbers, special characters, or trim line
+                                    breaks. Apply these after converting your text for additional formatting.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h3>Copy or Download</h3>
+                                <p>Once satisfied with the result, click "Copy Text" to copy to clipboard or "Download"
+                                    to save as a text file. You can also reverse or undo changes anytime.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <i class="ph ph-lightning feature-icon"></i>
+                        <h3>Instant Conversion</h3>
+                        <p>Convert text to any case format with a single click. See results immediately without any
+                            delay.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="ph ph-lock-key feature-icon"></i>
+                        <h3>100% Private & Secure</h3>
+                        <p>All conversions happen in your browser. No data is sent to servers or stored anywhere.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="ph ph-device-mobile feature-icon"></i>
+                        <h3>Fully Responsive</h3>
+                        <p>Works perfectly on desktop, tablet, and mobile devices with optimized layouts for each.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="ph ph-tag feature-icon"></i>
+                        <h3>Completely Free</h3>
+                        <p>No registration required, no limits on usage, and absolutely no hidden fees.</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="ph ph-crosshair feature-icon"></i>
+                        <h3>13+ Case Formats</h3>
+                        <p>Support for all popular case formats including programming styles and creative variations.
+                        </p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="ph ph-wrench feature-icon"></i>
+                        <h3>Advanced Features</h3>
+                        <p>Remove spaces, numbers, special characters, reverse text, and undo changes with one click.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="faq-section">
+                    <h2><i class="ph ph-question"></i> Frequently Asked Questions</h2>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>What is a case converter tool?</span>
+                            <i class="ph ph-caret-down faq-icon-arrow"></i>
+                        </div>
+                        <div class="faq-answer">
+                            A case converter tool is an online utility that transforms text between different letter
+                            case formats. It allows you to instantly convert text to uppercase, lowercase, title case,
+                            camelCase, snake_case, and many other formats without manual editing.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>What case formats are supported?</span>
+                            <i class="ph ph-caret-down faq-icon-arrow"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Our tool supports 13+ case formats including: Sentence case, lowercase, UPPERCASE,
+                            Capitalized Case, Title Case, camelCase, PascalCase, snake_case, kebab-case, tOGGLE cASE,
+                            aLtErNaTiNg case, iNVERSE cASE, and dot.case. Each format serves different purposes in
+                            writing and programming.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>Is my text data safe and private?</span>
+                            <i class="ph ph-caret-down faq-icon-arrow"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Yes, absolutely! All text conversion happens entirely in your browser using JavaScript. Your
+                            text is never sent to any server, stored in any database, or shared with anyone. This
+                            ensures complete privacy and security for your data.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>What is the difference between camelCase and PascalCase?</span>
+                            <i class="ph ph-caret-down faq-icon-arrow"></i>
+                        </div>
+                        <div class="faq-answer">
+                            camelCase starts with a lowercase letter and capitalizes the first letter of each subsequent
+                            word (e.g., myVariableName). PascalCase capitalizes the first letter of every word including
+                            the first one (e.g., MyVariableName). Both are commonly used in programming.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>When should I use snake_case or kebab-case?</span>
+                            <i class="ph ph-caret-down faq-icon-arrow"></i>
+                        </div>
+                        <div class="faq-answer">
+                            snake_case (using underscores) is popular in Python, Ruby, and database naming. kebab-case
+                            (using hyphens) is commonly used in URLs, CSS classes, and file names. Both improve
+                            readability by separating words without spaces.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>Can I convert large amounts of text?</span>
+                            <i class="ph ph-caret-down faq-icon-arrow"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Yes! There's no limit on the amount of text you can convert. You can paste entire documents,
+                            articles, or code files. The tool processes everything instantly in your browser, regardless
+                            of text length.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>What are the advanced options for?</span>
+                            <i class="ph ph-caret-down faq-icon-arrow"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Advanced options let you clean up your text by removing extra spaces, numbers, special
+                            characters, or excessive line breaks. These are useful for formatting text before converting
+                            or preparing text for specific uses like programming or data entry.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>Can I undo my changes?</span>
+                            <i class="ph ph-caret-down faq-icon-arrow"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Yes! The tool includes an Undo button that restores your previous text. You can go back to
+                            your original text or any previous conversion with a single click.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                            <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                            <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                            <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                            <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                            <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                            <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                            <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                            <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                            <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                            <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                            <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                            <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                            <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <span class="toast-icon"></span>
+        <span class="toast-message"></span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script>
+        if (typeof toolsData !== 'undefined') {
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+            toolsData.length = 0;
+            toolsData.push(...converters);
+        }
+    </script>
+    <script src="js/script.js"></script>
+    <script>
+        const inputText = document.getElementById('inputText');
+        const toast = document.getElementById('toast');
+        let history = [];
+        let historyIndex = -1;
+
+        // Update stats on input
+        inputText.addEventListener('input', updateStats);
+
+        function updateStats() {
+            const text = inputText.value;
+            const chars = text.length;
+            const charsNoSpace = text.replace(/\s/g, '').length;
+            const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+            const sentences = text.trim() === '' ? 0 : text.split(/[.!?]+/).filter(s => s.trim().length > 0).length;
+            const lines = text === '' ? 0 : text.split('\n').length;
+            const readTime = Math.ceil(words / 200);
+
+            document.getElementById('charCount').textContent = chars.toLocaleString();
+            document.getElementById('charNoSpace').textContent = charsNoSpace.toLocaleString();
+            document.getElementById('wordCount').textContent = words.toLocaleString();
+            document.getElementById('sentenceCount').textContent = sentences.toLocaleString();
+            document.getElementById('lineCount').textContent = lines.toLocaleString();
+            document.getElementById('readTime').textContent = readTime.toLocaleString();
+        }
+
+        function saveToHistory() {
+            const currentText = inputText.value;
+            if (history.length === 0 || history[history.length - 1] !== currentText) {
+                history.push(currentText);
+                historyIndex = history.length - 1;
+            }
+        }
+
+        function convertCase(caseType) {
+            let text = inputText.value;
+
+            // Allow converting empty text to show functionality or focus interaction
+            if (!text && caseType !== 'sentence') {
+                // Don't show warning for everything, but mostly user needs text.
+                showNotification('Please enter some text first', 'warning');
+                return;
+            } else if (!text) {
+                // If it's a dry run, maybe just focus
+                showNotification('Please enter some text first', 'warning');
+                return;
+            }
+
+            saveToHistory();
+            let result = '';
+
+            switch (caseType) {
+                case 'lower':
+                    result = text.toLowerCase();
+                    break;
+                case 'upper':
+                    result = text.toUpperCase();
+                    break;
+                case 'sentence':
+                    result = text.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g, c => c.toUpperCase());
+                    break;
+                case 'capital':
+                    result = text.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+                    break;
+                case 'title':
+                    const minorWords = ['a', 'an', 'the', 'and', 'but', 'or', 'for', 'nor', 'on', 'at', 'to', 'from', 'by', 'in', 'of'];
+                    result = text.toLowerCase().split(' ').map((word, index) => {
+                        // Simple update: always split by spaces might break newlines.
+                        // Let's preserve layout lightly.
+                        if (index === 0 || !minorWords.includes(word)) {
+                            return word.charAt(0).toUpperCase() + word.slice(1);
+                        }
+                        return word;
+                    }).join(' ');
+                    // Refined Title Case for better multi-line support
+                    result = text.toLowerCase().replace(/\b\w+/g, function (word, index) {
+                        if (index > 0 && minorWords.includes(word.toLowerCase())) {
+                            return word.toLowerCase();
+                        }
+                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+                    });
+
+                    break;
+                case 'camel':
+                    // User's logic was: text.toLowerCase().replace(/[^a-zA-Z0-9]+(.)/g, (match, chr) => chr.toUpperCase());
+                    // This logic expects words separated by non-alphanumeric.
+                    result = text.toLowerCase().replace(/[^a-zA-Z0-9]+(.)/g, (match, chr) => chr.toUpperCase());
+                    break;
+                case 'pascal':
+                    result = text.toLowerCase().replace(/[^a-zA-Z0-9]+(.)/g, (match, chr) => chr.toUpperCase());
+                    result = result.charAt(0).toUpperCase() + result.slice(1);
+                    break;
+                case 'snake':
+                    result = text.toLowerCase().replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+                    break;
+                case 'kebab':
+                    result = text.toLowerCase().replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+                    break;
+                case 'dot':
+                    result = text.toLowerCase().replace(/[^a-zA-Z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+                    break;
+                case 'toggle':
+                    result = text.split('').map(char => {
+                        return char === char.toUpperCase() ? char.toLowerCase() : char.toUpperCase();
+                    }).join('');
+                    break;
+                case 'alternating':
+                    result = text.split('').map((char, index) => {
+                        return index % 2 === 0 ? char.toLowerCase() : char.toUpperCase();
+                    }).join('');
+                    break;
+                case 'inverse':
+                    result = text.charAt(0).toLowerCase() + text.slice(1).toUpperCase();
+                    break;
+            }
+
+            inputText.value = result;
+            updateStats();
+            showNotification('Text converted successfully!', 'success');
+        }
+
+        function applyAdvancedOptions() {
+            let text = inputText.value;
+            if (!text) return;
+
+            saveToHistory();
+
+            if (document.getElementById('removeSpaces').checked) {
+                text = text.replace(/\s+/g, ' ').trim();
+            }
+
+            if (document.getElementById('removeNumbers').checked) {
+                text = text.replace(/[0-9]/g, '');
+            }
+
+            if (document.getElementById('removeSpecial').checked) {
+                text = text.replace(/[^a-zA-Z0-9\s]/g, '');
+            }
+
+            if (document.getElementById('trimLines').checked) {
+                text = text.replace(/\n\s*\n/g, '\n').trim();
+            }
+
+            inputText.value = text;
+            updateStats();
+            showNotification('Advanced options applied!', 'success');
+        }
+
+        function copyText() {
+            if (!inputText.value) {
+                showNotification('No text to copy', 'warning');
+                return;
+            }
+
+            inputText.select();
+            inputText.setSelectionRange(0, 99999);
+
+            try {
+                // Try modern API first
+                navigator.clipboard.writeText(inputText.value).then(() => {
+                    showNotification('Text copied to clipboard!', 'success');
+                }).catch(() => {
+                    // Fallback
+                    document.execCommand('copy');
+                    showNotification('Text copied to clipboard!', 'success');
+                });
+            } catch (err) {
+                showNotification('Failed to copy text', 'error');
+            }
+        }
+
+        function clearText() {
+            if (inputText.value) {
+                saveToHistory();
+                inputText.value = '';
+                updateStats();
+                showNotification('Text cleared', 'success');
+            }
+        }
+
+        function downloadText() {
+            if (!inputText.value) {
+                showNotification('No text to download', 'warning');
+                return;
+            }
+
+            const blob = new Blob([inputText.value], { type: 'text/plain;charset=utf-8' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'change-case-result.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            showNotification('Text downloaded successfully!', 'success');
+        }
+
+        function reverseText() {
+            if (!inputText.value) {
+                showNotification('No text to reverse', 'warning');
+                return;
+            }
+
+            saveToHistory();
+            inputText.value = inputText.value.split('').reverse().join('');
+            updateStats();
+            showNotification('Text reversed!', 'success');
+        }
+
+        function undoLast() {
+            if (history.length > 0 && historyIndex >= 0) {
+                inputText.value = history[historyIndex];
+                historyIndex--;
+                updateStats();
+                showNotification('Undo successful!', 'success');
+            } else {
+                showNotification('No more actions to undo', 'warning');
+            }
+        }
+
+        function showNotification(message, type = 'success') {
+            toast.className = 'toast ' + type + ' show';
+            const icon = type === 'success' ? '✓' : (type === 'error' ? '✕' : '⚠️');
+            toast.querySelector('.toast-icon').textContent = icon;
+            toast.querySelector('.toast-message').textContent = message;
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function toggleFaq(element) {
+            const faqItem = element.parentElement;
+            faqItem.classList.toggle('active');
+        }
+
+        // Initial stats update
+        updateStats();
+    </script>
+</body>
+
+</html>

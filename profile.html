@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - DevTools Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Theme Script -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        .profile-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - var(--header-height) - 180px);
+            padding: 40px 20px;
+            box-sizing: border-box;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .profile-card {
+            width: 100%;
+            max-width: 500px;
+            background: var(--color-bg-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-lg);
+            padding: 32px;
+            box-shadow: var(--shadow-md);
+            backdrop-filter: blur(10px);
+            margin-bottom: 32px;
+            box-sizing: border-box;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .avatar-lg {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0 auto 16px auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border: 2px solid var(--color-border);
+        }
+
+        .profile-meta-info {
+            font-size: 0.9rem;
+            color: var(--color-text-muted);
+            margin-bottom: 8px;
+        }
+
+        .profile-section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--color-text-main);
+            margin: 24px 0 12px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--color-border);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--color-text-muted);
+        }
+
+        .form-control {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: var(--color-bg-base);
+            color: var(--color-text-main);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color var(--transition-fast);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .btn-profile-action {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, opacity 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: white;
+        }
+
+        .btn-save {
+            background: var(--color-primary);
+        }
+
+        .btn-save:hover {
+            opacity: 0.9;
+        }
+
+        .btn-save:disabled {
+            background: var(--color-text-faint);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .google-notice-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: rgba(0, 123, 255, 0.08);
+            border: 1px solid rgba(0, 123, 255, 0.15);
+            padding: 14px;
+            border-radius: 8px;
+            color: var(--color-text-muted);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+
+        .google-notice-box i {
+            color: var(--color-primary);
+            font-size: 1.2rem;
+            margin-top: 2px;
+        }
+
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+        
+        .app-layout {
+            margin-top: var(--header-height);
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - var(--header-height));
+        }
+
+        .app-footer {
+            margin-top: auto !important;
+            width: 100%;
+            box-sizing: border-box;
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body style="min-height: 100vh; display: flex; flex-direction: column; background: var(--color-bg-base); position: relative; overflow-x: hidden;">
+    <!-- Animated Background -->
+    <div class="auth-bg" style="position: fixed; pointer-events: none;"></div>
+
+    <!-- Navbar -->
+    <header class="navbar" style="position: sticky; top: 0; z-index: 100;">
+        <div class="navbar-container">
+            <div class="brand">
+                <a href="index.html" class="brand-link"
+                    style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar" style="visibility: hidden;">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search..." disabled>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <!-- Dynamic auth state handles this -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout" style="flex: 1; display: flex; flex-direction: column; position: relative; z-index: 1;">
+        <main class="main-content" style="flex: 1; display: flex; flex-direction: column;">
+            <div class="profile-container">
+                <!-- Back Button -->
+                <a href="index.html" class="btn-back" style="position: relative; top: auto; left: auto; margin-bottom: 24px;">
+                    <i class="ph ph-arrow-left"></i> Back to Dashboard
+                </a>
+
+                <!-- Profile Settings Card -->
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div id="profile-avatar" class="avatar-lg">-</div>
+                        <h1 id="profile-name" style="font-size: 1.6rem; font-weight: 700; margin-bottom: 6px; color: var(--color-text-main);">Loading...</h1>
+                        <p id="profile-email" class="profile-meta-info">Loading...</p>
+                        <p class="profile-meta-info" style="font-size: 0.85rem; color: var(--color-text-faint);">
+                            Member Since: <span id="profile-created">Loading...</span>
+                        </p>
+                    </div>
+
+                    <!-- Status Notification Banner -->
+                    <div id="message-banner" style="display: none;"></div>
+
+                    <!-- Username Edit Section -->
+                    <div class="profile-section-title">Edit Profile</div>
+                    <form id="form-username">
+                        <div class="form-group" style="text-align: left;">
+                            <label for="username">Username / Display Name</label>
+                            <input type="text" id="username" class="form-control" placeholder="Enter username" required>
+                        </div>
+                        <button type="submit" id="btn-save-username" class="btn-profile-action btn-save" style="width: 100%;">
+                            Save Username
+                        </button>
+                    </form>
+
+                    <!-- Password Change Section -->
+                    <div class="profile-section-title">Change Password</div>
+                    
+                    <!-- Google Authenticated User Notice -->
+                    <div id="google-notice" class="google-notice-box" style="display: none; text-align: left;">
+                        <i class="ph ph-info"></i>
+                        <div>
+                            You are signed in with Google. Password management is handled by your Google account settings.
+                        </div>
+                    </div>
+
+                    <!-- Email/Password Change Form -->
+                    <form id="form-password">
+                        <div class="form-group" style="text-align: left;">
+                            <label for="current-password">Current Password</label>
+                            <input type="password" id="current-password" class="form-control" placeholder="Enter current password" required>
+                        </div>
+                        <div class="form-group" style="text-align: left;">
+                            <label for="new-password">New Password</label>
+                            <input type="password" id="new-password" class="form-control" placeholder="Minimum 6 characters" required>
+                        </div>
+                        <div class="form-group" style="text-align: left;">
+                            <label for="confirm-password">Confirm New Password</label>
+                            <input type="password" id="confirm-password" class="form-control" placeholder="Confirm new password" required>
+                        </div>
+                        <button type="submit" id="btn-save-password" class="btn-profile-action btn-save" style="width: 100%;">
+                            Change Password
+                        </button>
+                    </form>
+
+                    <!-- Account Sign Out Section -->
+                    <div class="profile-section-title">Account Actions</div>
+                    <button id="btn-profile-signout" class="btn-profile-action" style="background: rgba(255, 77, 77, 0.95); width: 100%; border: none;">
+                        Sign Out <i class="ph ph-sign-out"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 24px; border-top: 1px solid var(--color-border); margin-top: auto; display: flex; box-sizing: border-box;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                        <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                        <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                        <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                        <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                        <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                        <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                        <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                        <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                        <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                        <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                        <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                        <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                        <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/script.js"></script>
+    <script type="module" src="js/firebase-profile.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Free online HTML to JSX and JSX to HTML converter. Instant, accurate, browser-based conversion with line numbers, syntax highlighting, and file upload.">
+    <meta name="keywords"
+        content="HTML to JSX, JSX to HTML, converter, React JSX, online tool, free converter">
+    <meta name="author" content="DevTools Hub">
+    <meta property="og:title" content="HTML ⇄ JSX Converter - Free Online Tool">
+    <meta property="og:description"
+        content="Convert HTML to JSX or JSX to HTML instantly. Free, private, browser-based.">
+    <meta property="og:type" content="website">
+    <title>HTML ⇄ JSX Converter - Free Online Bidirectional Tool</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code&display=swap"
+        rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* Tool Specific Styles mapped to Global Theme */
+        :root {
+            --white: var(--color-bg-base);
+            --off: var(--color-bg-subtle);
+            --border: var(--color-border);
+            --t1: var(--color-text-main);
+            --t2: var(--color-text-muted);
+            --accent: var(--color-primary);
+            --accent-h: var(--color-primary-hover);
+            --success: var(--color-success);
+            --danger: var(--color-danger);
+            --warning: var(--color-warning);
+            --radius: var(--border-radius-md);
+            --shadow: var(--shadow-sm);
+        }
+
+        /* ─── TOOLBAR & MODES ─── */
+        .converter-section {
+            background: var(--color-bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .header-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+        .badge {
+            background: var(--off);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: .77rem;
+            font-weight: 600;
+            color: var(--t2);
+        }
+
+        .mode-group {
+            display: flex;
+            background: var(--color-bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 3px;
+            gap: 3px;
+        }
+        .mode-btn {
+            padding: 7px 18px;
+            border: none;
+            border-radius: 4px;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            color: var(--t2);
+            background: transparent;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+        .mode-btn.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: var(--shadow);
+        }
+
+        .toolbar {
+            background: var(--off);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .tlabel { font-size: .82rem; color: var(--t2); font-weight: 500; white-space: nowrap; }
+        .divider-v { width: 1px; height: 28px; background: var(--border); flex-shrink: 0; }
+
+        .toggle-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .toggle-wrap  { display: flex; align-items: center; gap: 6px; }
+        .toggle-wrap label.tl-label { font-size: .82rem; color: var(--t2); font-weight: 500; cursor: pointer; user-select: none; }
+        .toggle { position: relative; width: 34px; height: 19px; flex-shrink: 0; }
+        .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .toggle-sl {
+            position: absolute; inset: 0;
+            background: var(--border); border-radius: 20px; cursor: pointer; transition: background .2s;
+        }
+        .toggle-sl::before {
+            content: ''; position: absolute;
+            width: 13px; height: 13px; background: white; border-radius: 50%;
+            left: 3px; top: 3px; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2);
+        }
+        .toggle input:checked + .toggle-sl { background: var(--accent); }
+        .toggle input:checked + .toggle-sl::before { transform: translateX(15px); }
+
+        .upload-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 13px; border: 1.5px dashed var(--accent);
+            border-radius: 6px; background: transparent; color: var(--accent);
+            font-size: .82rem; font-weight: 600; cursor: pointer;
+            transition: all .18s; white-space: nowrap; font-family: 'Inter', sans-serif;
+        }
+        .upload-btn:hover { background: rgba(59, 110, 248, 0.06); }
+        #fileInput { display: none; }
+
+        .private-tag { margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: .75rem; color: var(--t2); }
+        .green-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+
+        .stats-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+        .chip {
+            display: flex; align-items: center; gap: 4px;
+            background: var(--off); border: 1px solid var(--border);
+            border-radius: 20px; padding: 3px 11px;
+            font-size: .75rem; color: var(--t2);
+        }
+        .chip b { color: var(--t1); }
+
+        /* ─── CONV GRID ─── */
+        .conv-grid {
+            display: grid;
+            grid-template-columns: 1fr 52px 1fr;
+            align-items: start;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .panel { display: flex; flex-direction: column; min-width: 0; }
+
+        .panel-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 9px 13px;
+            background: var(--off);
+            border: 1px solid var(--border);
+            border-radius: 8px 8px 0 0;
+            border-bottom: none;
+        }
+        .ptitle { font-weight: 600; font-size: .88rem; color: var(--t1); display: flex; align-items: center; gap: 7px; }
+        .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .dot-blue { background: var(--accent); }
+        .dot-green { background: var(--success); }
+        
+        .pactions { display: flex; align-items: center; gap: 4px; }
+        .sz-val { font-size: .73rem; color: var(--t2); min-width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
+        .ibtn {
+            width: 27px; height: 27px; border: 1px solid var(--border); border-radius: 4px;
+            background: var(--color-bg-surface); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .85rem; transition: all .15s; color: var(--t2); flex-shrink: 0;
+        }
+        .ibtn:hover { background: var(--color-bg-hover); color: var(--t1); border-color: var(--accent); }
+
+        .editor-wrap {
+            display: flex;
+            border: 1px solid var(--border);
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+            background: var(--color-bg-surface);
+            transition: border-color .2s, box-shadow .2s;
+            height: 340px;
+            position: relative;
+        }
+        .editor-wrap:focus-within {
+            border-color: var(--accent);
+        }
+
+        .ln {
+            background: var(--off);
+            color: var(--t2);
+            padding: 12px 0 12px 10px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            border-right: 1px solid var(--border);
+            width: 46px;
+            min-width: 46px;
+            overflow: hidden;
+            user-select: none;
+            pointer-events: none;
+            flex-shrink: 0;
+            text-align: right;
+            height: 100%;
+        }
+        .ln span { display: block; padding-right: 10px; padding-left: 4px; height: 21.45px; }
+
+        .output-display {
+            flex: 1;
+            padding: 12px 20px 12px 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            overflow-y: auto;
+            overflow-x: auto;
+            white-space: pre;
+            color: var(--t1);
+            background: transparent;
+            height: 100%;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+        .output-display.empty { color: var(--t2); font-style: italic; }
+
+        /* Syntax highlight */
+        .hl-tag   { color: #3b6ef8; }
+        .hl-attr  { color: #059669; }
+        .hl-val   { color: #b45309; }
+        .hl-cmt   { color: #94a3b8; font-style: italic; }
+        .hl-expr  { color: #7c3aed; }
+        .hl-punct { color: #64748b; }
+
+        [data-theme="dark"] .hl-tag   { color: #60a5fa; }
+        [data-theme="dark"] .hl-attr  { color: #34d399; }
+        [data-theme="dark"] .hl-val   { color: #fbbf24; }
+        [data-theme="dark"] .hl-expr  { color: #a78bfa; }
+
+        .ta {
+            flex: 1;
+            padding: 12px 20px 12px 12px;
+            border: none;
+            outline: none;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            resize: none;
+            background: transparent;
+            color: var(--t1);
+            overflow-y: auto;
+            overflow-x: auto;
+            white-space: pre;
+            tab-size: 2;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        .ta::-webkit-scrollbar, .output-display::-webkit-scrollbar { width: 7px; height: 7px; }
+        .ta::-webkit-scrollbar-track, .output-display::-webkit-scrollbar-track { background: transparent; }
+        .ta::-webkit-scrollbar-thumb, .output-display::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        .ta::-webkit-scrollbar-thumb:hover, .output-display::-webkit-scrollbar-thumb:hover { background: var(--t2); }
+        .ta::placeholder { color: var(--t2); opacity: .7; }
+        
+        [data-theme="dark"] .ta[readonly] { background: rgba(0,0,0,0.2); cursor: default; }
+        [data-theme="light"] .ta[readonly] { background: #fafbff; cursor: default; }
+
+        .arrow-col {
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding-top: 42px; gap: 8px;
+        }
+        .cvt-btn {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--accent); border: none; color: #fff; cursor: pointer;
+            box-shadow: var(--shadow); transition: all .2s;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; font-weight: 700;
+        }
+        .cvt-btn:hover { transform: scale(1.12); background: var(--accent-h); box-shadow: var(--shadow); }
+        .cvt-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spinning { animation: spin .5s linear; }
+
+        .actions-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 9px 18px; border-radius: 6px;
+            font-size: .88rem; font-weight: 600; cursor: pointer;
+            transition: all .18s; border: none;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+        .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+        .btn-outline:hover { background: var(--color-bg-hover); }
+        .btn-ghost { background: var(--off); color: var(--t1); border: 1px solid var(--border); }
+        .btn-ghost:hover { background: var(--color-bg-hover); }
+
+        /* ─── CONTENT SECTIONS ─── */
+        .content-section {
+            background: var(--color-bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin-bottom: 32px;
+            margin-right: 300px;
+        }
+        .content-section h2 { margin-bottom: 20px; color: var(--t1); font-size: 1.5rem; }
+        .content-section h3 { margin-top: 24px; margin-bottom: 12px; color: var(--t1); font-size: 1.2rem; }
+        .content-section p, .content-section li { color: var(--t2); margin-bottom: 8px; line-height: 1.6; }
+
+        /* Steps */
+        .steps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+        .step-card { background: var(--off); border: 1px solid var(--border); border-radius: 8px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; }
+        .snum { width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0; background: var(--accent); color: #fff; font-weight: 700; font-size: .82rem; display: flex; align-items: center; justify-content: center; }
+        .step-card h4 { font-size: .88rem; font-weight: 700; margin: 0 0 4px; color: var(--t1); }
+        .step-card p { font-size: .82rem; color: var(--t2); margin: 0; line-height: 1.5; }
+
+        /* FAQs */
+        .faq-item { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; background: var(--color-bg-surface); transition: border-color .25s;}
+        .faq-item:hover { border-color: var(--accent); }
+        .faq-q { background: var(--off); padding: 16px; cursor: pointer; font-weight: 600; display: flex; justify-content: space-between; align-items: center; color: var(--t1); border: none; width: 100%; text-align: left;}
+        .faq-q:hover { background: var(--color-bg-hover); }
+        .faq-a { padding: 0 16px; max-height: 0; overflow: hidden; transition: all 0.3s ease; color: var(--t2); line-height: 1.7; }
+        .faq-item.open .faq-a { padding: 16px; max-height: 500px; border-top: 1px solid var(--border); }
+        .faq-icon { font-size: 1.2rem; transition: transform 0.3s; color: var(--t2); }
+        .faq-item.open .faq-icon { transform: rotate(45deg); }
+
+        #toast {
+            position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+            padding: 11px 18px; border-radius: 8px;
+            font-size: .88rem; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: var(--shadow); transform: translateY(100px); opacity: 0;
+            transition: all .3s ease; pointer-events: none;
+            background: var(--color-bg-surface); color: var(--t1); border: 1px solid var(--border);
+        }
+        #toast.show { transform: translateY(0); opacity: 1; }
+        #toast.success { background: rgba(16, 185, 129, 0.1); color: var(--success); border-color: var(--success); }
+        #toast.error { background: rgba(239, 68, 68, 0.1); color: var(--danger); border-color: var(--danger); }
+        #toast.info { background: rgba(37, 99, 235, 0.1); color: var(--accent); border-color: var(--accent); }
+
+        @media (max-width: 968px) {
+            .conv-grid { grid-template-columns: 1fr; gap: 14px; }
+            .arrow-col { flex-direction: row; justify-content: center; padding-top: 0; }
+            .content-section { margin-right: 0; }
+        }
+    </style>
+
+    <!-- Theme Script -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+        .app-layout {
+            margin-top: var(--header-height);
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            
+
+            <div class="brand">
+                <a href="index.html" class="brand-link" style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        
+
+        
+
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>HTML ⇄ JSX Converter</h1>
+                    <p class="subtitle">Convert between HTML and JSX formats instantly — accurate, fast, and 100% browser-based</p>
+                </div>
+            </div>
+
+            <!-- CONVERTER SECTION -->
+            <div class="converter-section">
+                <!-- BADGES -->
+                <div class="header-badges">
+                    <span class="badge">⚡ Instant</span>
+                    <span class="badge">🔒 100% Private</span>
+                    <span class="badge">📂 File Upload</span>
+                    <span class="badge">🔢 Line Numbers</span>
+                    <span class="badge">🎨 Syntax Highlight</span>
+                    <span class="badge">✅ Free Forever</span>
+                </div>
+
+                <!-- TOOLBAR -->
+                <div class="toolbar">
+                    <div class="mode-group">
+                        <button class="mode-btn active" id="modeHtmlJsx" onclick="setMode('html-to-jsx')">HTML → JSX</button>
+                        <button class="mode-btn" id="modeJsxHtml" onclick="setMode('jsx-to-html')">JSX → HTML</button>
+                    </div>
+
+                    <div class="divider-v"></div>
+                    <div class="toggle-group">
+                        <div class="toggle-wrap">
+                            <label class="toggle"><input type="checkbox" id="optClassName" checked><span class="toggle-sl"></span></label>
+                            <label class="tl-label" for="optClassName">className</label>
+                        </div>
+                        <div class="toggle-wrap">
+                            <label class="toggle"><input type="checkbox" id="optStyle" checked><span class="toggle-sl"></span></label>
+                            <label class="tl-label" for="optStyle">Inline Styles</label>
+                        </div>
+                        <div class="toggle-wrap">
+                            <label class="toggle"><input type="checkbox" id="optSelfClose" checked><span class="toggle-sl"></span></label>
+                            <label class="tl-label" for="optSelfClose">Self-close</label>
+                        </div>
+                        <div class="toggle-wrap">
+                            <label class="toggle"><input type="checkbox" id="optHtmlFor" checked><span class="toggle-sl"></span></label>
+                            <label class="tl-label" for="optHtmlFor">htmlFor</label>
+                        </div>
+                        <div class="toggle-wrap">
+                            <label class="toggle"><input type="checkbox" id="optComments" checked><span class="toggle-sl"></span></label>
+                            <label class="tl-label" for="optComments">Comments</label>
+                        </div>
+                        <div class="toggle-wrap">
+                            <label class="toggle"><input type="checkbox" id="optFragment"><span class="toggle-sl"></span></label>
+                            <label class="tl-label" for="optFragment">Fragment</label>
+                        </div>
+                    </div>
+
+                    <div class="divider-v"></div>
+
+                    <button class="upload-btn" onclick="document.getElementById('fileInput').click()"><i class="ph ph-upload-simple"></i> Upload File</button>
+                    <input type="file" id="fileInput" accept=".html,.jsx,.js,.txt" />
+
+                    <div class="private-tag">
+                        <div class="green-dot"></div><span>Client-side only</span>
+                    </div>
+                </div>
+
+                <!-- STATS BAR -->
+                <div class="stats-bar">
+                    <div class="chip"><b id="statIL">0</b>&nbsp;input lines</div>
+                    <div class="chip"><b id="statIC">0</b>&nbsp;chars</div>
+                    <div class="chip" id="chipOL" style="display:none"><b id="statOL">0</b>&nbsp;output lines</div>
+                    <div class="chip" id="chipTags" style="display:none"><b id="statTags">0</b>&nbsp;tags</div>
+                    <div class="chip" id="chipConv" style="display:none"><b id="statConv">0</b>&nbsp;conversions</div>
+                </div>
+
+                <!-- CONVERTER GRID -->
+                <div class="conv-grid">
+                    <!-- INPUT PANEL -->
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div class="ptitle">
+                                <span class="dot dot-blue"></span>
+                                <span id="inputTitle">Input HTML</span>
+                            </div>
+                            <div class="pactions">
+                                <span class="sz-val" id="szVal">340px</span>
+                                <button class="ibtn" title="Taller" onclick="resizeBoxes('increase')"><i class="ph ph-caret-up"></i></button>
+                                <button class="ibtn" title="Shorter" onclick="resizeBoxes('decrease')"><i class="ph ph-caret-down"></i></button>
+                                <button class="ibtn" style="color:var(--danger)" title="Clear" onclick="clearInput()"><i class="ph ph-x"></i></button>
+                            </div>
+                        </div>
+                        <div class="editor-wrap" id="inputWrap">
+                            <div class="ln" id="inputLN">1</div>
+                            <textarea class="ta" id="inputTA" spellcheck="false"
+                                placeholder="Paste your HTML here, or click 'Load Sample'…"
+                                oninput="onInput()" onscroll="syncLN('input')"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- ARROW -->
+                    <div class="arrow-col">
+                        <button class="cvt-btn" id="cvtBtn" onclick="doConvert()" title="Convert">⇄</button>
+                    </div>
+
+                    <!-- OUTPUT PANEL -->
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div class="ptitle">
+                                <span class="dot dot-green"></span>
+                                <span id="outputTitle">Output JSX</span>
+                            </div>
+                            <div class="pactions">
+                                <button class="ibtn" title="Copy output" onclick="copyOutput()"><i class="ph ph-copy"></i></button>
+                                <button class="ibtn" title="Download" onclick="downloadOutput()"><i class="ph ph-download-simple"></i></button>
+                            </div>
+                        </div>
+                        <div class="editor-wrap" id="outputWrap">
+                            <div class="ln" id="outputLN">1</div>
+                            <div class="output-display empty" id="outputDisp" onscroll="syncLN('output')">JSX output will appear here…</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="actions-row">
+                    <button class="btn btn-primary" onclick="doConvert()"><i class="ph ph-arrows-clock-wise"></i> Convert Now</button>
+                    <button class="btn btn-outline" onclick="copyOutput()"><i class="ph ph-copy"></i> Copy Output</button>
+                    <button class="btn btn-outline" onclick="downloadOutput()"><i class="ph ph-file-arrow-down"></i> Download File</button>
+                    <button class="btn btn-ghost" onclick="loadSample()"><i class="ph ph-file-text"></i> Load Sample</button>
+                    <button class="btn btn-ghost" onclick="clearAll()"><i class="ph ph-trash"></i> Clear All</button>
+                </div>
+            </div>
+
+            <!-- HOW TO USE -->
+            <div class="content-section">
+                <h2>📖 How to Use This Tool</h2>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="snum">1</div>
+                        <div><h4>Choose Mode</h4><p>Pick <em>HTML → JSX</em> or <em>JSX → HTML</em> from the toggle buttons at the top.</p></div>
+                    </div>
+                    <div class="step-card">
+                        <div class="snum">2</div>
+                        <div><h4>Add Your Code</h4><p>Paste content into the input box, or click <strong>Upload File</strong> to load a local file.</p></div>
+                    </div>
+                    <div class="step-card">
+                        <div class="snum">3</div>
+                        <div><h4>Set Options</h4><p>Toggle className, inline styles, self-closing tags, htmlFor, comments, and fragment wrap.</p></div>
+                    </div>
+                    <div class="step-card">
+                        <div class="snum">4</div>
+                        <div><h4>Convert</h4><p>Click the ⇄ button in the middle or <strong>Convert Now</strong> below the editors.</p></div>
+                    </div>
+                    <div class="step-card">
+                        <div class="snum">5</div>
+                        <div><h4>Resize Panels</h4><p>Use the ▲ / ▼ buttons on the input panel to grow or shrink both editors simultaneously.</p></div>
+                    </div>
+                    <div class="step-card">
+                        <div class="snum">6</div>
+                        <div><h4>Export</h4><p>Click <strong>Copy Output</strong> or <strong>Download File</strong> to save your result.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="content-section">
+                <h2>❓ Frequently Asked Questions</h2>
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <button class="faq-q" onclick="toggleFaq(this)">What is JSX and how is it different from HTML? <span class="faq-icon">+</span></button>
+                        <div class="faq-a">JSX (JavaScript XML) is a syntax extension used in React. Key differences: <code>class</code> → <code>className</code>, <code>for</code> → <code>htmlFor</code>, inline styles are JS objects, void elements must be self-closed, and HTML comments become <code>{/* */}</code>. Our tool handles all of these automatically.</div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-q" onclick="toggleFaq(this)">Is my code safe? Does it get uploaded anywhere? <span class="faq-icon">+</span></button>
+                        <div class="faq-a">100% safe. All conversion happens entirely inside your browser using JavaScript. No data is ever sent to any server, stored, or logged. The tool works fully offline after the page loads.</div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-q" onclick="toggleFaq(this)">What does the "Inline Styles" option do? <span class="faq-icon">+</span></button>
+                        <div class="faq-a">In HTML, <code>style="color: red; font-size: 14px"</code> is a plain string. In JSX it must be a JavaScript object: <code>style={{ color: 'red', fontSize: '14px' }}</code>. When enabled, the converter transforms these strings and camelCases all CSS property names.</div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-q" onclick="toggleFaq(this)">What are self-closing tags in JSX? <span class="faq-icon">+</span></button>
+                        <div class="faq-a">Void elements like <code>&lt;br&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;hr&gt;</code>, <code>&lt;input&gt;</code> don't need closing tags in HTML, but JSX requires them to be self-closed: <code>&lt;br /&gt;</code>, <code>&lt;img /&gt;</code>. The converter adds the slash automatically.</div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-q" onclick="toggleFaq(this)">When should I use "Wrap in Fragment"? <span class="faq-icon">+</span></button>
+                        <div class="faq-a">React components must return a single root element. If your HTML has multiple sibling root elements, enabling Fragment wraps them in <code>&lt;&gt;…&lt;/&gt;</code> so the JSX is valid. If you already have a single root element, you don't need this option.</div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-q" onclick="toggleFaq(this)">Does JSX → HTML mode reverse everything? <span class="faq-icon">+</span></button>
+                        <div class="faq-a">Yes — JSX to HTML reverses all transformations: <code>className</code> → <code>class</code>, <code>htmlFor</code> → <code>for</code>, style objects → CSS strings, <code>{/* comments */}</code> → HTML comments, and self-closing void tags are cleaned up for standard HTML.</div>
+                    </div>
+
+                    <div class="faq-item">
+                        <button class="faq-q" onclick="toggleFaq(this)">Can I use this on mobile or tablet? <span class="faq-icon">+</span></button>
+                        <div class="faq-a">Yes! The interface is fully responsive. On small screens the input and output panels stack vertically for easy reading. All features including file upload and download work on mobile.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                            <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                            <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                            <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                            <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                            <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                            <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                            <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                            <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                            <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                            <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                            <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                            <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                            <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"></div>
+
+    <script src="js/data.js"></script>
+
+    <script>
+
+        if (typeof toolsData !== 'undefined') {
+
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+
+            toolsData.length = 0;
+
+            toolsData.push(...converters);
+
+        }
+
+    </script>
+    <script src="js/html-to-jsx.js"></script>
+    <script src="js/script.js"></script>
+    
+    <script>
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        /* ── STATE ── */
+        let mode = 'html-to-jsx';
+        let boxH = 340;
+        let currentOutput = '';
+        const MIN_H = 160, MAX_H = 1000, STEP = 60;
+
+        /* ── ELEMENTS ── */
+        const inputTA    = document.getElementById('inputTA');
+        const outputDisp = document.getElementById('outputDisp');
+        const inputLN    = document.getElementById('inputLN');
+        const outputLN   = document.getElementById('outputLN');
+        const szVal      = document.getElementById('szVal');
+
+        /* ── INIT HEIGHT ── */
+        applyHeight(340);
+
+        /* ── MODE TOGGLE ── */
+        function setMode(m) {
+            mode = m;
+            document.getElementById('modeHtmlJsx').classList.toggle('active', m === 'html-to-jsx');
+            document.getElementById('modeJsxHtml').classList.toggle('active', m === 'jsx-to-html');
+            document.getElementById('inputTitle').textContent  = m === 'html-to-jsx' ? 'Input HTML'  : 'Input JSX';
+            document.getElementById('outputTitle').textContent = m === 'html-to-jsx' ? 'Output JSX'  : 'Output HTML';
+            inputTA.placeholder = m === 'html-to-jsx'
+            ? 'Paste your HTML here, or click "Load Sample"…'
+            : 'Paste your JSX here, or click "Load Sample"…';
+            clearAll();
+        }
+
+        /* ── RESIZE (both panels simultaneously) ── */
+        function applyHeight(h) {
+            h = Math.min(MAX_H, Math.max(MIN_H, h));
+            boxH = h;
+            const px = h + 'px';
+            inputTA.style.height     = px; inputTA.style.minHeight     = px;
+            outputDisp.style.height  = px; outputDisp.style.minHeight  = px;
+            inputLN.style.height     = px; inputLN.style.minHeight     = px;
+            outputLN.style.height    = px; outputLN.style.minHeight    = px;
+            szVal.textContent = h + 'px';
+            
+            // Allow wrapping parent to adapt
+            document.getElementById('inputWrap').style.height = 'auto';
+            document.getElementById('outputWrap').style.height = 'auto';
+        }
+        window.resizeBoxes = function (dir) {
+            applyHeight(dir === 'increase' ? boxH + STEP : boxH - STEP);
+        };
+
+        /* ── LINE NUMBERS ── */
+        function buildLN(text) {
+            const n = text ? text.split('\n').length : 1;
+            return Array.from({ length: n }, (_, i) => '<span>' + (i + 1) + '</span>').join('');
+        }
+        function updateLN(area) {
+            if (area === 'input') {
+                inputLN.innerHTML = buildLN(inputTA.value);
+            } else {
+                outputLN.innerHTML = buildLN(currentOutput);
+            }
+        }
+        window.syncLN = function (area) {
+            if (area === 'input') {
+                inputLN.scrollTop = inputTA.scrollTop;
+            } else {
+                outputLN.scrollTop = outputDisp.scrollTop;
+            }
+        };
+
+        /* ── LIVE STATS ── */
+        window.onInput = function () {
+            updateLN('input');
+            const v = inputTA.value;
+            document.getElementById('statIL').textContent = v ? v.split('\n').length : 0;
+            document.getElementById('statIC').textContent = v.length;
+        };
+
+        /* ── TOAST ── */
+        let _tt;
+        function showToast(msg, type = 'info') {
+            const el = document.getElementById('toast');
+            clearTimeout(_tt);
+            
+            let icon = 'info';
+            if(type === 'success') icon = 'check-circle';
+            if(type === 'error') icon = 'warning-circle';
+            
+            el.innerHTML = '<i class="ph ph-' + icon + '"></i> ' + msg;
+            el.className = 'show ' + type;
+            _tt = setTimeout(() => { el.className = ''; }, 3400);
+        }
+
+        /* ── FILE UPLOAD ── */
+        document.getElementById('fileInput').addEventListener('change', e => {
+            const f = e.target.files[0]; if (!f) return;
+            const ext = f.name.split('.').pop().toLowerCase();
+            if (ext === 'jsx' || ext === 'js') setMode('jsx-to-html');
+            else setMode('html-to-jsx');
+            const reader = new FileReader();
+            reader.onload = ev => {
+                inputTA.value = ev.target.result;
+                window.onInput();
+                showToast('Loaded: ' + f.name, 'success');
+            };
+            reader.readAsText(f);
+            e.target.value = '';
+        });
+
+        /* ══════════════════════════════════════
+        MAIN CONVERT
+        ══════════════════════════════════════ */
+        function doConvert() {
+            const input = inputTA.value.trim();
+            if (!input) { showToast('Please paste or upload some code first.', 'error'); return; }
+
+            const btn = document.getElementById('cvtBtn');
+            btn.classList.add('spinning');
+
+            const opts = {
+                className:  document.getElementById('optClassName').checked,
+                style:      document.getElementById('optStyle').checked,
+                selfClose:  document.getElementById('optSelfClose').checked,
+                htmlFor:    document.getElementById('optHtmlFor').checked,
+                comments:   document.getElementById('optComments').checked,
+                fragment:   document.getElementById('optFragment').checked,
+            };
+
+            setTimeout(() => {
+                try {
+                    const { result, conv } = mode === 'html-to-jsx'
+                    ? htmlToJsx(input, opts)
+                    : jsxToHtml(input, opts);
+
+                    currentOutput = result;
+
+                    outputDisp.className = 'output-display';
+                    outputDisp.innerHTML = highlight(result);
+                    updateLN('output');
+                    syncLN('output'); // Make sure output scrolls to top
+
+                    // Stats
+                    const outLines = result.split('\n').length;
+                    document.getElementById('statOL').textContent   = outLines;
+                    document.getElementById('statTags').textContent = (result.match(/<[a-zA-Z][^>]*>/gi) || []).length;
+                    document.getElementById('statConv').textContent = conv;
+                    ['chipOL','chipTags','chipConv'].forEach(id => document.getElementById(id).style.display = 'flex');
+
+                    showToast('Converted! ' + conv + ' change' + (conv !== 1 ? 's' : '') + ' made.', 'success');
+                } catch (e) {
+                    showToast(e.message, 'error');
+                }
+                btn.classList.remove('spinning');
+            }, 60); // Small delay to allow button animation start
+        }
+        window.doConvert = doConvert;
+
+        /* ══════════════════════════════════════
+        HELPERS
+        ══════════════════════════════════════ */
+        window.clearInput = function () {
+            inputTA.value = ''; window.onInput();
+        };
+        window.clearAll = function () {
+            inputTA.value = '';
+            currentOutput = '';
+            outputDisp.className = 'output-display empty';
+            outputDisp.textContent = mode === 'html-to-jsx' ? 'JSX output will appear here…' : 'HTML output will appear here…';
+            updateLN('input'); updateLN('output');
+            document.getElementById('statIL').textContent = 0;
+            document.getElementById('statIC').textContent = 0;
+            ['chipOL','chipTags','chipConv'].forEach(id => document.getElementById(id).style.display = 'none');
+        };
+
+        window.copyOutput = async function () {
+            if (!currentOutput) { showToast('Nothing to copy yet.', 'error'); return; }
+            try {
+                await navigator.clipboard.writeText(currentOutput);
+                showToast('Copied to clipboard!', 'success');
+            } catch {
+                showToast('Could not access clipboard.', 'error');
+            }
+        };
+
+        window.downloadOutput = function () {
+            if (!currentOutput) { showToast('Nothing to download yet.', 'error'); return; }
+            const ext  = mode === 'html-to-jsx' ? 'jsx' : 'html';
+            const mime = mode === 'html-to-jsx' ? 'text/plain' : 'text/html';
+            const blob = new Blob([currentOutput], { type: mime + ';charset=utf-8;' });
+            const url  = URL.createObjectURL(blob);
+            const a    = Object.assign(document.createElement('a'), { href: url, download: 'converted.' + ext });
+            document.body.appendChild(a); a.click();
+            document.body.removeChild(a); URL.revokeObjectURL(url);
+            showToast('Downloaded as converted.' + ext, 'success');
+        };
+
+        /* ── SAMPLES ── */
+        const SAMPLES = {
+            'html-to-jsx': `<div class="card" style="padding: 20px; background-color: #fff; border-radius: 8px;">
+<header class="card-header">
+    <h2>Welcome to React</h2>
+    <p class="subtitle">Build amazing UIs with JSX</p>
+</header>
+<main>
+    <img src="logo.png" alt="React Logo" class="logo">
+    <form class="login-form">
+    <label for="username">Username</label>
+    <input type="text" id="username" placeholder="Enter username" maxlength="50" readonly>
+    <br>
+    <input type="submit" value="Login" class="btn btn-primary" onclick="handleLogin()">
+    </form>
+    <!-- Footer section -->
+    <footer class="card-footer" style="margin-top: 16px; color: #666;">
+    <hr>
+    <p>© 2026 My App. All rights reserved.</p>
+    </footer>
+</main>
+</div>`,
+            'jsx-to-html': `<div className="card" style={{ padding: '20px', backgroundColor: '#fff', borderRadius: '8px' }}>
+<header className="card-header">
+    <h2>Welcome to React</h2>
+    <p className="subtitle">Build amazing UIs with JSX</p>
+</header>
+<main>
+    <img src="logo.png" alt="React Logo" className="logo" />
+    <form className="login-form">
+    <label htmlFor="username">Username</label>
+    <input type="text" id="username" placeholder="Enter username" maxLength="50" readOnly />
+    <br />
+    <input type="submit" value="Login" className="btn btn-primary" onClick={handleLogin} />
+    </form>
+    {/* Footer section */}
+    <footer className="card-footer" style={{ marginTop: '16px', color: '#666' }}>
+    <hr />
+    <p>© 2026 My App. All rights reserved.</p>
+    </footer>
+</main>
+</div>`
+        };
+
+        window.loadSample = function () {
+            inputTA.value = SAMPLES[mode];
+            window.onInput();
+            showToast('Sample loaded — hit Convert Now!', 'info');
+        };
+
+        /* ── FAQ ── */
+        window.toggleFaq = function (btn) {
+            btn.parentElement.classList.toggle('open');
+        };
+
+        /* ── KEYBOARD SHORTCUT: Ctrl/Cmd+Enter ── */
+        inputTA.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { doConvert(); }
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const s = inputTA.selectionStart, en = inputTA.selectionEnd;
+                inputTA.value = inputTA.value.slice(0, s) + '  ' + inputTA.value.slice(en);
+                inputTA.selectionStart = inputTA.selectionEnd = s + 2;
+                window.onInput();
+            }
+        });
+
+        /* ── INIT ── */
+        updateLN('input'); updateLN('output');
+    </script>
+</body>
+
+</html>

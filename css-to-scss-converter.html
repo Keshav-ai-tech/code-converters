@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Free online CSS ⇄ SCSS converter. Convert CSS to SCSS with smart nesting and variable extraction, or compile SCSS back to plain CSS. 100% browser-based and private.">
+    <meta name="keywords"
+        content="CSS to SCSS converter, SCSS to CSS, convert CSS SCSS, SCSS compiler, CSS preprocessor, SCSS online tool, free CSS converter, sass converter">
+    <meta name="author" content="DevTools Hub">
+    <meta property="og:title" content="CSS ⇄ SCSS Converter - Free Online Tool">
+    <meta property="og:description"
+        content="Convert CSS to SCSS or SCSS to CSS instantly. Smart nesting, variable extraction, mixin generation. Free, private, browser-based.">
+    <meta property="og:type" content="website">
+    <title>CSS ⇄ SCSS Converter - Free Online Bidirectional Tool</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code&display=swap"
+        rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* Tool Specific Styles mapped to Global Theme */
+        :root {
+            --white: var(--color-bg-base);
+            --off: var(--color-bg-subtle);
+            --border: var(--color-border);
+            --t1: var(--color-text-main);
+            --t2: var(--color-text-muted);
+            --accent: var(--color-primary);
+            --accent-h: var(--color-primary-hover);
+            --success: var(--color-success);
+            --danger: var(--color-danger);
+            --warning: var(--color-warning);
+            --radius: var(--border-radius-md);
+            --shadow: var(--shadow-sm);
+        }
+
+        /* ─── TOOLBAR & MODES ─── */
+        .converter-section {
+            background: var(--color-bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .header-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+        .badge {
+            background: var(--off);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: .77rem;
+            font-weight: 600;
+            color: var(--t2);
+        }
+
+        .mode-group {
+            display: flex;
+            background: var(--color-bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 3px;
+            gap: 3px;
+        }
+        .mode-btn {
+            padding: 7px 18px;
+            border: none;
+            border-radius: 4px;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            color: var(--t2);
+            background: transparent;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+        .mode-btn.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: var(--shadow);
+        }
+
+        .toolbar {
+            background: var(--off);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .tlabel { font-size: .82rem; color: var(--t2); font-weight: 500; white-space: nowrap; }
+        .divider-v { width: 1px; height: 28px; background: var(--border); flex-shrink: 0; }
+
+        .toggle-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .toggle-wrap  { display: flex; align-items: center; gap: 6px; }
+        .toggle-wrap label.tl-label { font-size: .82rem; color: var(--t2); font-weight: 500; cursor: pointer; user-select: none; }
+        .toggle { position: relative; width: 34px; height: 19px; flex-shrink: 0; }
+        .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .toggle-sl {
+            position: absolute; inset: 0;
+            background: var(--border); border-radius: 20px; cursor: pointer; transition: background .2s;
+        }
+        .toggle-sl::before {
+            content: ''; position: absolute;
+            width: 13px; height: 13px; background: white; border-radius: 50%;
+            left: 3px; top: 3px; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2);
+        }
+        .toggle input:checked + .toggle-sl { background: var(--accent); }
+        .toggle input:checked + .toggle-sl::before { transform: translateX(15px); }
+
+        .tsel {
+            padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+            font-size: .82rem; background: var(--color-bg-surface); color: var(--t1);
+            cursor: pointer; outline: none; transition: border-color .2s;
+            font-family: 'Inter', sans-serif;
+        }
+        .tsel:focus { border-color: var(--accent); }
+
+        .private-tag { margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: .75rem; color: var(--t2); }
+        .green-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+
+        .stats-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+        .chip {
+            display: flex; align-items: center; gap: 4px;
+            background: var(--off); border: 1px solid var(--border);
+            border-radius: 20px; padding: 3px 11px;
+            font-size: .75rem; color: var(--t2);
+        }
+        .chip b { color: var(--t1); }
+
+        /* ─── CONV GRID ─── */
+        .conv-grid {
+            display: grid;
+            grid-template-columns: 1fr 52px 1fr;
+            align-items: start;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .panel { display: flex; flex-direction: column; min-width: 0; }
+
+        .panel-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 9px 13px;
+            background: var(--off);
+            border: 1px solid var(--border);
+            border-radius: 8px 8px 0 0;
+            border-bottom: none;
+        }
+        .ptitle { font-weight: 600; font-size: .88rem; color: var(--t1); display: flex; align-items: center; gap: 7px; }
+        .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        
+        /* Badges */
+        .panel-badge { font-size: .7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; letter-spacing: .5px; text-transform: uppercase; }
+        
+        /* Dark mode safe badges */
+        [data-theme="dark"] .badge-css { background: rgba(37, 99, 235, 0.2); color: #60a5fa; border: 1px solid rgba(37, 99, 235, 0.4); }
+        [data-theme="light"] .badge-css { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+        
+        [data-theme="dark"] .badge-scss { background: rgba(124, 58, 237, 0.2); color: #a78bfa; border: 1px solid rgba(124, 58, 237, 0.4); }
+        [data-theme="light"] .badge-scss { background: #fdf4ff; color: #7c3aed; border: 1px solid #e9d5ff; }
+
+        .pactions { display: flex; align-items: center; gap: 4px; }
+        .sz-val { font-size: .73rem; color: var(--t2); min-width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
+        .ibtn {
+            width: 27px; height: 27px; border: 1px solid var(--border); border-radius: 4px;
+            background: var(--color-bg-surface); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .85rem; transition: all .15s; color: var(--t2); flex-shrink: 0;
+        }
+        .ibtn:hover { background: var(--color-bg-hover); color: var(--t1); border-color: var(--accent); }
+
+        .editor-wrap {
+            display: flex;
+            border: 1px solid var(--border);
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+            background: var(--color-bg-surface);
+            transition: border-color .2s, box-shadow .2s;
+            height: 340px;
+        }
+        .editor-wrap:focus-within {
+            border-color: var(--accent);
+        }
+
+        .ln {
+            background: var(--off);
+            color: var(--t2);
+            padding: 12px 0;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            border-right: 1px solid var(--border);
+            width: 46px;
+            min-width: 46px;
+            overflow: hidden;
+            user-select: none;
+            pointer-events: none;
+            flex-shrink: 0;
+            text-align: right;
+            height: 100%;
+        }
+        .ln span { display: block; padding-right: 10px; padding-left: 4px; height: 21.45px; }
+
+        .ta {
+            flex: 1;
+            padding: 12px 20px 12px 12px;
+            border: none;
+            outline: none;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            resize: none;
+            background: transparent;
+            color: var(--t1);
+            overflow-y: auto;
+            overflow-x: auto;
+            white-space: pre;
+            tab-size: 2;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        .ta::-webkit-scrollbar { width: 7px; height: 7px; }
+        .ta::-webkit-scrollbar-track { background: transparent; }
+        .ta::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        .ta::-webkit-scrollbar-thumb:hover { background: var(--t2); }
+        .ta::placeholder { color: var(--t2); opacity: .7; }
+        
+        [data-theme="dark"] .ta[readonly] { background: rgba(0,0,0,0.2); cursor: default; }
+        [data-theme="light"] .ta[readonly] { background: #fafbff; cursor: default; }
+
+        .arrow-col {
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding-top: 42px; gap: 8px;
+        }
+        .cvt-btn {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--accent); border: none; color: #fff; cursor: pointer;
+            box-shadow: var(--shadow); transition: all .2s;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; font-weight: 700;
+        }
+        .cvt-btn:hover { transform: scale(1.12); background: var(--accent-h); box-shadow: var(--shadow); }
+        .cvt-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spinning { animation: spin .5s linear; }
+
+        .actions-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 9px 18px; border-radius: 6px;
+            font-size: .88rem; font-weight: 600; cursor: pointer;
+            transition: all .18s; border: none;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+        .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+        .btn-outline:hover { background: var(--color-bg-hover); }
+        .btn-ghost { background: var(--off); color: var(--t1); border: 1px solid var(--border); }
+        .btn-ghost:hover { background: var(--color-bg-hover); }
+
+        /* ─── CONTENT SECTIONS ─── */
+        .content-section {
+            background: var(--color-bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin-bottom: 32px;
+            margin-right: 300px;
+        }
+        .content-section h2 { margin-bottom: 20px; color: var(--t1); font-size: 1.5rem; }
+        .content-section h3 { margin-top: 24px; margin-bottom: 12px; color: var(--t1); font-size: 1.2rem; }
+        .content-section p, .content-section li { color: var(--t2); margin-bottom: 8px; line-height: 1.6; }
+
+        /* Steps */
+        .steps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+        .step-card { background: var(--off); border: 1px solid var(--border); border-radius: 8px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; }
+        .snum { width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0; background: var(--accent); color: #fff; font-weight: 700; font-size: .82rem; display: flex; align-items: center; justify-content: center; }
+        .step-card h4 { font-size: .88rem; font-weight: 700; margin: 0 0 4px; color: var(--t1); }
+        .step-card p { font-size: .82rem; color: var(--t2); margin: 0; line-height: 1.5; }
+
+        /* Features */
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+        .feature-card { background: var(--off); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+        .feature-card .f-icon { font-size: 1.4rem; margin-bottom: 8px; }
+        .feature-card h4 { font-size: .88rem; font-weight: 700; margin-bottom: 5px; color: var(--t1); }
+        .feature-card p { font-size: .82rem; color: var(--t2); line-height: 1.5; margin: 0; }
+        .feature-card code { background: var(--border); padding: 1px 5px; border-radius: 3px; font-family: 'Fira Code', monospace; font-size: .8rem; color: #7c3aed; }
+        [data-theme="dark"] .feature-card code { color: #a78bfa; }
+
+        /* FAQs */
+        .faq-item { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; background: var(--color-bg-surface); }
+        .faq-q { background: var(--off); padding: 16px; cursor: pointer; font-weight: 600; display: flex; justify-content: space-between; align-items: center; color: var(--t1); }
+        .faq-q:hover { background: var(--color-bg-hover); }
+        .faq-a { padding: 0 16px; max-height: 0; overflow: hidden; transition: all 0.3s ease; color: var(--t2); line-height: 1.7; }
+        .faq-item.open .faq-a { padding: 16px; max-height: 500px; border-top: 1px solid var(--border); }
+        .faq-icon { font-size: 1.2rem; transition: transform 0.3s; }
+        .faq-item.open .faq-icon { transform: rotate(45deg); }
+
+        #toast {
+            position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+            padding: 11px 18px; border-radius: 8px;
+            font-size: .88rem; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: var(--shadow); transform: translateY(100px); opacity: 0;
+            transition: all .3s ease; pointer-events: none;
+            background: var(--color-bg-surface); color: var(--t1); border: 1px solid var(--border);
+        }
+        #toast.show { transform: translateY(0); opacity: 1; }
+        #toast.success { background: rgba(16, 185, 129, 0.1); color: var(--success); border-color: var(--success); }
+        #toast.error { background: rgba(239, 68, 68, 0.1); color: var(--danger); border-color: var(--danger); }
+        #toast.info { background: rgba(37, 99, 235, 0.1); color: var(--accent); border-color: var(--accent); }
+
+        @media (max-width: 968px) {
+            .conv-grid { grid-template-columns: 1fr; gap: 14px; }
+            .arrow-col { flex-direction: row; justify-content: center; padding-top: 0; }
+            .content-section { margin-right: 0; }
+        }
+    </style>
+
+    <!-- Theme Script -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+        .app-layout {
+            margin-top: var(--header-height);
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            
+
+            <div class="brand">
+                <a href="index.html" class="brand-link" style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        
+
+        
+
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>CSS ⇄ SCSS Converter</h1>
+                    <p class="subtitle">Convert CSS → SCSS with smart nesting & variables, or compile SCSS → CSS back to plain styles</p>
+                </div>
+            </div>
+
+            <!-- CONVERTER SECTION -->
+            <div class="converter-section">
+                <!-- BADGES -->
+                <div class="header-badges">
+                    <span class="badge">⚡ Instant</span>
+                    <span class="badge">🔒 100% Private</span>
+                    <span class="badge">🔄 Bidirectional</span>
+                    <span class="badge">🪆 Smart Nesting</span>
+                    <span class="badge">💲 Variable Extraction</span>
+                    <span class="badge">🔧 Mixin Support</span>
+                </div>
+
+                <!-- TOOLBAR -->
+                <div class="toolbar">
+                    <div class="mode-group">
+                        <button class="mode-btn active" id="btn-css-scss" onclick="setMode('css-to-scss')">CSS → SCSS</button>
+                        <button class="mode-btn" id="btn-scss-css" onclick="setMode('scss-to-css')">SCSS → CSS</button>
+                    </div>
+                    <div class="divider-v"></div>
+                    <span class="tlabel">Options:</span>
+                    <div class="toggle-group" id="css-scss-opts">
+                        <div class="toggle-wrap">
+                            <label class="toggle"><input type="checkbox" id="opt-nesting" checked><span class="toggle-sl"></span></label>
+                            <label class="tl-label" for="opt-nesting">Smart Nesting</label>
+                        </div>
+                        <div class="toggle-wrap">
+                            <label class="toggle"><input type="checkbox" id="opt-vars" checked><span class="toggle-sl"></span></label>
+                            <label class="tl-label" for="opt-vars">Extract Vars</label>
+                        </div>
+                        <div class="toggle-wrap">
+                            <label class="toggle"><input type="checkbox" id="opt-mixins"><span class="toggle-sl"></span></label>
+                            <label class="tl-label" for="opt-mixins">Mixins</label>
+                        </div>
+                        <div class="toggle-wrap">
+                            <label class="toggle"><input type="checkbox" id="opt-comments"><span class="toggle-sl"></span></label>
+                            <label class="tl-label" for="opt-comments">Comments</label>
+                        </div>
+                    </div>
+                    <div class="toggle-group" id="scss-css-opts" style="display:none">
+                        <div class="toggle-wrap">
+                            <label class="toggle"><input type="checkbox" id="opt-minify"><span class="toggle-sl"></span></label>
+                            <label class="tl-label" for="opt-minify">Minify</label>
+                        </div>
+                        <div class="toggle-wrap">
+                            <label class="toggle"><input type="checkbox" id="opt-strip-comments" checked><span class="toggle-sl"></span></label>
+                            <label class="tl-label" for="opt-strip-comments">Strip Comments</label>
+                        </div>
+                    </div>
+                    <div class="divider-v" id="indent-div"></div>
+                    <span class="tlabel" id="indent-label">Indent:</span>
+                    <select class="tsel" id="indent-sel">
+                        <option value="2">2 Spaces</option>
+                        <option value="4">4 Spaces</option>
+                        <option value="tab">Tab</option>
+                    </select>
+                    <div class="private-tag">
+                        <div class="green-dot"></div><span>Client-side only</span>
+                    </div>
+                </div>
+
+                <!-- STATS BAR -->
+                <div class="stats-bar">
+                    <div class="chip"><b id="stat-il">0</b>&nbsp;input lines</div>
+                    <div class="chip"><b id="stat-ic">0</b>&nbsp;chars</div>
+                    <div class="chip" id="chip-ol" style="display:none"><b id="stat-ol">0</b>&nbsp;output lines</div>
+                    <div class="chip" id="chip-sel" style="display:none"><b id="stat-sel">0</b>&nbsp;<span id="chip-sel-lbl">selectors</span></div>
+                    <div class="chip" id="chip-nest" style="display:none"><b id="stat-nest">0</b>&nbsp;<span id="chip-nest-lbl">nested rules</span></div>
+                    <div class="chip" id="chip-time" style="display:none"><b id="stat-time">0</b>&nbsp;ms</div>
+                </div>
+
+                <!-- CONVERTER GRID -->
+                <div class="conv-grid">
+                    <!-- INPUT -->
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div class="ptitle">
+                                <span class="dot" id="input-dot" style="background:var(--accent)"></span>
+                                Input <span class="panel-badge badge-css" id="input-badge">CSS</span>
+                            </div>
+                            <div class="pactions">
+                                <span class="sz-val" id="sz-val">340px</span>
+                                <button class="ibtn" title="Increase height" onclick="resizeBoxes('increase')">▲</button>
+                                <button class="ibtn" title="Decrease height" onclick="resizeBoxes('decrease')">▼</button>
+                                <button class="ibtn" style="color:var(--danger)" title="Clear input" onclick="clearInput()">✕</button>
+                            </div>
+                        </div>
+                        <div class="editor-wrap" id="css-editor-wrap">
+                            <div class="ln" id="css-ln"><span>1</span></div>
+                            <textarea class="ta" id="css-input" spellcheck="false" placeholder="/* Paste your CSS here... */" oninput="onInput()" onscroll="syncLN('css')"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- ARROW -->
+                    <div class="arrow-col">
+                        <button class="cvt-btn" id="cvt-btn" onclick="doConvert()" title="Convert">⇄</button>
+                    </div>
+
+                    <!-- OUTPUT -->
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div class="ptitle">
+                                <span class="dot" id="output-dot" style="background:#7c3aed"></span>
+                                Output <span class="panel-badge badge-scss" id="output-badge">SCSS</span>
+                            </div>
+                            <div class="pactions">
+                                <button class="ibtn" title="Copy output" onclick="copyOutput()">📋</button>
+                                <button class="ibtn" id="dl-btn" title="Download file" onclick="downloadOutput()">⬇️</button>
+                            </div>
+                        </div>
+                        <div class="editor-wrap" id="scss-editor-wrap">
+                            <div class="ln" id="scss-ln"><span>1</span></div>
+                            <textarea class="ta" id="scss-output" spellcheck="false" readonly onscroll="syncLN('scss')" placeholder="// Converted output will appear here…"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTIONS ROW -->
+                <div class="actions-row">
+                    <button class="btn btn-primary" onclick="doConvert()"><i class="ph ph-arrows-left-right"></i> Convert Now</button>
+                    <button class="btn btn-outline" onclick="copyOutput()"><i class="ph ph-copy"></i> Copy Output</button>
+                    <button class="btn btn-outline" id="dl-btn-main" onclick="downloadOutput()"><i class="ph ph-download-simple"></i> Download .scss</button>
+                    <button class="btn btn-ghost" onclick="loadSample()"><i class="ph ph-file-text"></i> Load Sample</button>
+                    <button class="btn btn-ghost" onclick="clearAll()"><i class="ph ph-trash"></i> Clear All</button>
+                </div>
+            </div>
+
+            <!-- CONTENT SECTIONS -->
+            <div class="content-section">
+                <h2>📖 How to Use This Tool</h2>
+                <div class="steps-grid">
+                    <div class="step-card"><div class="snum">1</div><div><h4>Choose Mode</h4><p>Pick <strong>CSS → SCSS</strong> or <strong>SCSS → CSS</strong> from the toggle at the top of the toolbar.</p></div></div>
+                    <div class="step-card"><div class="snum">2</div><div><h4>Paste Your Code</h4><p>Paste CSS or SCSS into the left editor, or click <strong>Load Sample</strong> to try with example code.</p></div></div>
+                    <div class="step-card"><div class="snum">3</div><div><h4>Configure Options</h4><p>For CSS→SCSS: toggle Nesting, Variables, Mixins. For SCSS→CSS: toggle Minify and Strip Comments.</p></div></div>
+                    <div class="step-card"><div class="snum">4</div><div><h4>Convert</h4><p>Click the <strong>⇄</strong> button in the centre, or press <strong>Convert Now</strong> below.</p></div></div>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2>⚡ Key Features</h2>
+                <div class="features-grid">
+                    <div class="feature-card"><div class="f-icon">🔄</div><h4>Bidirectional</h4><p>Convert CSS → SCSS for modern development, or flatten SCSS → CSS for plain deployments.</p></div>
+                    <div class="feature-card"><div class="f-icon">🪆</div><h4>Smart Nesting</h4><p>Detects parent-child selector relationships. <code>.nav a</code> nests cleanly inside <code>.nav</code> automatically.</p></div>
+                    <div class="feature-card"><div class="f-icon">💲</div><h4>Variable Extraction</h4><p>Repeated color values become reusable SCSS variables.</p></div>
+                    <div class="feature-card"><div class="f-icon">🔧</div><h4>SCSS Flattener</h4><p>Resolves <code>$variables</code>, expands nested rules, inlines mixins, and outputs clean flat CSS.</p></div>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2>❓ Frequently Asked Questions</h2>
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <div class="faq-q" onclick="toggleFaq(this)">How does the SCSS → CSS conversion work?<span class="faq-icon">+</span></div>
+                        <div class="faq-a">The SCSS→CSS engine resolves <code>$variables</code> by substituting their values, flattens nested rules into standard flat CSS selectors, expands <code>&amp;</code> parent references, and processes <code>@include</code> mixin calls.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-q" onclick="toggleFaq(this)">Does CSS → SCSS support complex structural conversions?<span class="faq-icon">+</span></div>
+                        <div class="faq-a">Yes! The converter automatically identifies selector parent-child relationships and groups them cleanly by nesting identical parents, reducing repetition. For example, <code>.card .title</code> and <code>.card .body</code> will be nested inside a single <code>.card { ... }</code> block.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-q" onclick="toggleFaq(this)">How does Variable Extraction work?<span class="faq-icon">+</span></div>
+                        <div class="faq-a">If the Variable Extraction option is toggled, our engine scans your CSS for exact matching HEX color values (e.g., <code>#ff0000</code>). If a value appears more than once, it extracts it into a variable (e.g., <code>$color-1: #ff0000;</code>) at the top of the file, keeping your styles DRY.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-q" onclick="toggleFaq(this)">Can I strip comments during SCSS → CSS conversion?<span class="faq-icon">+</span></div>
+                        <div class="faq-a">Yes! There's an option specifically designed to Strip Comments. Toggle this on, and all inline (<code>//</code>) and block (<code>/* */</code>) comments will be removed from your compiled CSS logic.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-q" onclick="toggleFaq(this)">Is my CSS/SCSS data safe? Does anything get stored or uploaded?<span class="faq-icon">+</span></div>
+                        <div class="faq-a">100% safe. All formatting, converting, and minification operations occur entirely locally inside your browser using JavaScript. No code is transmitted to any external servers, stored, or logged.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                            <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                            <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                            <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                            <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                            <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                            <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                            <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                            <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                            <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                            <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                            <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                            <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                            <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <div id="toast"></div>
+    <script src="js/data.js"></script>
+    <script>
+        if (typeof toolsData !== 'undefined') {
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+            toolsData.length = 0;
+            toolsData.push(...converters);
+        }
+    </script>
+    <script src="js/css-to-scss.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        let mode = 'css-to-scss';
+        let boxH = 340;
+        const MIN_H = 160, MAX_H = 900, STEP = 60;
+
+        function setMode(m) {
+            mode = m;
+            const isCtoS = m === 'css-to-scss';
+
+            document.getElementById('btn-css-scss').classList.toggle('active', isCtoS);
+            document.getElementById('btn-scss-css').classList.toggle('active', !isCtoS);
+
+            document.getElementById('css-scss-opts').style.display = isCtoS ? 'flex' : 'none';
+            document.getElementById('scss-css-opts').style.display = isCtoS ? 'none' : 'flex';
+            document.getElementById('indent-div').style.display = isCtoS ? '' : 'none';
+            document.getElementById('indent-label').style.display = isCtoS ? '' : 'none';
+            document.getElementById('indent-sel').style.display = isCtoS ? '' : 'none';
+
+            const inBadge = document.getElementById('input-badge');
+            const inDot = document.getElementById('input-dot');
+            if (isCtoS) {
+                inBadge.textContent = 'CSS';
+                inBadge.className = 'panel-badge badge-css';
+                inDot.style.background = 'var(--accent)';
+                document.getElementById('css-input').placeholder = '/* Paste your CSS here... */';
+            } else {
+                inBadge.textContent = 'SCSS';
+                inBadge.className = 'panel-badge badge-scss';
+                inDot.style.background = '#7c3aed';
+                document.getElementById('css-input').placeholder = '// Paste your SCSS here...';
+            }
+
+            const outBadge = document.getElementById('output-badge');
+            const outDot = document.getElementById('output-dot');
+            if (isCtoS) {
+                outBadge.textContent = 'SCSS';
+                outBadge.className = 'panel-badge badge-scss';
+                outDot.style.background = '#7c3aed';
+                document.getElementById('scss-output').placeholder = '// Converted SCSS will appear here…';
+            } else {
+                outBadge.textContent = 'CSS';
+                outBadge.className = 'panel-badge badge-css';
+                outDot.style.background = 'var(--accent)';
+                document.getElementById('scss-output').placeholder = '/* Compiled CSS will appear here… */';
+            }
+
+            const ext = isCtoS ? '.scss' : '.css';
+            document.getElementById('dl-btn-main').innerHTML = '<i class="ph ph-download-simple"></i> Download ' + ext;
+
+            clearAll(true);
+        }
+
+        function applyHeight() {
+            ['css-editor-wrap', 'scss-editor-wrap'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.height = boxH + 'px';
+            });
+            document.getElementById('sz-val').textContent = boxH + 'px';
+        }
+
+        function resizeBoxes(dir) {
+            if (dir === 'increase' && boxH < MAX_H) boxH += STEP;
+            if (dir === 'decrease' && boxH > MIN_H) boxH -= STEP;
+            applyHeight();
+        }
+
+        function buildLN(taId, lnId) {
+            const ta = document.getElementById(taId);
+            const ln = document.getElementById(lnId);
+            const n = ta.value ? ta.value.split('\n').length : 1;
+            let h = '';
+            for (let i = 1; i <= n; i++) h += '<span>' + i + '</span>';
+            ln.innerHTML = h;
+        }
+
+        function syncLN(which) {
+            const ta = document.getElementById(which === 'css' ? 'css-input' : 'scss-output');
+            const ln = document.getElementById(which === 'css' ? 'css-ln' : 'scss-ln');
+            ln.scrollTop = ta.scrollTop;
+        }
+
+        function onInput() {
+            buildLN('css-input', 'css-ln');
+            const v = document.getElementById('css-input').value;
+            document.getElementById('stat-il').textContent = v ? v.split('\n').length : 0;
+            document.getElementById('stat-ic').textContent = v.length;
+        }
+
+        let _tt;
+        function showToast(msg, type) {
+            const el = document.getElementById('toast');
+            clearTimeout(_tt);
+            el.className = 'show ' + (type || 'info');
+            el.textContent = msg;
+            _tt = setTimeout(() => { el.className = ''; }, 3200);
+        }
+
+        function clearInput() {
+            document.getElementById('css-input').value = '';
+            onInput();
+        }
+
+        function clearAll(silent) {
+            document.getElementById('css-input').value = '';
+            document.getElementById('scss-output').value = '';
+            buildLN('css-input', 'css-ln');
+            buildLN('scss-output', 'scss-ln');
+            ['stat-il', 'stat-ic'].forEach(id => { document.getElementById(id).textContent = '0'; });
+            ['chip-ol', 'chip-sel', 'chip-nest', 'chip-time'].forEach(id => {
+                document.getElementById(id).style.display = 'none';
+            });
+            if (!silent) showToast('🗑️ Cleared!', 'info');
+        }
+
+        async function copyOutput() {
+            const val = document.getElementById('scss-output').value;
+            if (!val) { showToast('Nothing to copy yet.', 'error'); return; }
+            try {
+                await navigator.clipboard.writeText(val);
+                showToast('📋 Copied to clipboard!', 'success');
+            } catch {
+                const ta = document.getElementById('scss-output');
+                ta.select();
+                document.execCommand('copy');
+                showToast('📋 Copied!', 'success');
+            }
+        }
+
+        function downloadOutput() {
+            const val = document.getElementById('scss-output').value;
+            if (!val) { showToast('Nothing to download yet.', 'error'); return; }
+            const ext = mode === 'css-to-scss' ? 'scss' : 'css';
+            const mime = mode === 'css-to-scss' ? 'text/plain' : 'text/css';
+            const blob = new Blob([val], { type: mime + ';charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'styles.' + ext;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('⬇️ Downloaded as styles.' + ext, 'success');
+        }
+
+        const SAMPLES = {
+            'css-to-scss': `.header { background: #fff; padding: 24px; }\n.header .logo { display: flex; }\n@media (max-width: 768px) { .header { padding: 16px; } }`,
+            'scss-to-css': `$primary: #2563eb;\n.header { background: #fff;\n  .logo { display: flex; color: $primary; }\n}`
+        };
+
+        function loadSample() {
+            document.getElementById('css-input').value = SAMPLES[mode];
+            onInput();
+            showToast('📄 Sample loaded!', 'info');
+        }
+
+        function doConvert() {
+            const input = document.getElementById('css-input').value.trim();
+            if (!input) { showToast('⚠️ Please paste some code first.', 'error'); return; }
+
+            const btn = document.getElementById('cvt-btn');
+            btn.classList.add('spinning');
+            btn.disabled = true;
+
+            const t0 = performance.now();
+            setTimeout(() => {
+                try {
+                    let result, selCount, nestCount;
+
+                    if (mode === 'css-to-scss') {
+                        result = convertCSStoSCSS(input);
+                        selCount = (input.match(/[^{}]+\{/g) || []).filter(s => !s.trim().startsWith('@')).length;
+                        nestCount = (result.match(/&[:\.\\[#\s\-]/g) || []).length;
+                        document.getElementById('chip-sel-lbl').textContent = 'selectors';
+                        document.getElementById('chip-nest-lbl').textContent = 'nested rules';
+                    } else {
+                        result = convertSCSStoCSS(input);
+                        selCount = (result.match(/[^{}]+\{/g) || []).filter(s => !s.trim().startsWith('@')).length;
+                        nestCount = (input.match(/&[:\.\\[#\s\-]/g) || []).length;
+                        document.getElementById('chip-sel-lbl').textContent = 'CSS rules';
+                        
+                        const varCount = (input.match(/\\$[a-zA-Z0-9_-]+/g) || []).length;
+                        document.getElementById('stat-nest').textContent = varCount;
+                        document.getElementById('chip-nest-lbl').textContent = 'vars resolved';
+                    }
+
+                    const t1 = performance.now();
+                    document.getElementById('scss-output').value = result;
+                    buildLN('scss-output', 'scss-ln');
+
+                    const ol = result.split('\\n').length;
+                    document.getElementById('stat-ol').textContent = ol;
+                    document.getElementById('stat-sel').textContent = selCount;
+                    if (mode === 'css-to-scss') document.getElementById('stat-nest').textContent = nestCount;
+                    document.getElementById('stat-time').textContent = (t1 - t0).toFixed(1);
+                    ['chip-ol', 'chip-sel', 'chip-nest', 'chip-time'].forEach(id => {
+                        document.getElementById(id).style.display = 'flex';
+                    });
+
+                    const label = mode === 'css-to-scss' ? 'CSS → SCSS' : 'SCSS → CSS';
+                    showToast('✅ ' + label + ' done! ' + selCount + (mode === 'css-to-scss' ? ' selectors.' : ' CSS rules.'), 'success');
+                } catch (e) {
+                    showToast('❌ ' + e.message, 'error');
+                }
+                btn.classList.remove('spinning');
+                btn.disabled = false;
+            }, 20);
+        }
+
+        function toggleFaq(el) {
+            el.parentElement.classList.toggle('open');
+        }
+
+        document.getElementById('css-input').addEventListener('keydown', function (e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const s = this.selectionStart;
+                this.value = this.value.substring(0, s) + '  ' + this.value.substring(this.selectionEnd);
+                this.selectionStart = this.selectionEnd = s + 2;
+                buildLN('css-input', 'css-ln');
+            }
+        });
+
+        applyHeight();
+        buildLN('css-input', 'css-ln');
+        buildLN('scss-output', 'scss-ln');
+
+    </script>
+</body>
+</html>

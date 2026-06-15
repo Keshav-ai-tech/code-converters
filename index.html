@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Converters - DevTools Hub</title>
+    <meta name="description"
+        content="A comprehensive suite of developer code converters. Convert JSON to YAML, XML, CSV, TypeScript, Go Structs, Java POJOs, C# Classes, CSS to SCSS, HTML to JSX, and more.">
+
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Full-Width Styling Override (No Sidebar) -->
+    <style>
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+
+        .app-layout {
+            margin-top: var(--header-height);
+        }
+    </style>
+
+    <!-- Prevent FOUC (Flash of Unstyled Content) -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            <div class="brand">
+                <a href="index.html" class="brand-link"
+                    style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="hero-bg-glow"></div>
+            <div class="content-header">
+                <div class="header-text-container">
+                    <h1 id="page-title" class="text-gradient">Code Converters</h1>
+                    <p class="subtitle" id="page-subtitle">Convert code between different languages and formats
+                        instantly.</p>
+                </div>
+                <div class="view-options">
+                    <button class="icon-btn active" id="btn-view-grid"><i class="ph ph-squares-four"></i></button>
+                    <button class="icon-btn" id="btn-view-list"><i class="ph ph-list-dashes"></i></button>
+                </div>
+            </div>
+
+            <!-- Grid -->
+            <div class="tools-grid">
+                <!-- Dynamic Content -->
+            </div>
+
+            <!-- Footer -->
+            <footer class="app-footer"
+                style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">
+                        Code Converters</h4>
+                    <div class="footer-tools-grid"
+                        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON
+                            to YAML</a>
+                        <a href="json-to-xml.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON
+                            to XML</a>
+                        <a href="json-to-csv.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON
+                            to CSV</a>
+                        <a href="html-to-markdown.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML
+                            to Markdown</a>
+                        <a href="xml-to-csv.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML
+                            to CSV</a>
+                        <a href="json-to-ts.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON
+                            to TypeScript</a>
+                        <a href="sql-to-mongo.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL
+                            to MongoDB</a>
+                        <a href="css-to-scss-converter.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS
+                            to SCSS</a>
+                        <a href="html-to-jsx-converter.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML
+                            to JSX</a>
+                        <a href="json-to-pojo.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON
+                            to POJO</a>
+                        <a href="json-to-csharp.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON
+                            to C# Class</a>
+                        <a href="json-to-go.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON
+                            to Go Struct</a>
+                        <a href="json-to-swift.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON
+                            to Swift Model</a>
+                        <a href="case-converter.html"
+                            style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case
+                            Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom"
+                    style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy
+                            Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of
+                            Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script>
+        // In-place mutate toolsData to only keep Code Converters
+        if (typeof toolsData !== 'undefined') {
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+            toolsData.length = 0;
+            toolsData.push(...converters);
+        }
+    </script>
+    <script src="js/script.js"></script>
+    <script>
+        // Show all tools without pagination
+        if (typeof visibleCount !== 'undefined') {
+            visibleCount = 100;
+            renderTools();
+        }
+    </script>
+</body>
+
+</html>

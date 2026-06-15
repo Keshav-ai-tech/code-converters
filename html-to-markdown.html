@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Free HTML to Markdown and Markdown to HTML Converter. Bidirectional, live preview, line numbers, instant download.">
+    <meta name="keywords" content="HTML to Markdown, Markdown to HTML, converter, online tool, free">
+    <title>HTML ⇄ Markdown Converter — Free Online Tool</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code&display=swap"
+        rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* Specific Styles for HTML/Markdown Converter */
+        .converter-section {
+            background: var(--color-bg-surface);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 40px;
+            border: 1px solid var(--border);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 24px;
+            border: 1px solid var(--border);
+            background: var(--color-bg-subtle);
+            color: var(--color-text-muted);
+            border-radius: 20px;
+            font-size: .95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .tab:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        .tab.on {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Modes */
+        .mode {
+            display: none;
+        }
+
+        .mode.on {
+            display: block;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 14px;
+        }
+
+        /* Panel */
+        .panel {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        /* Panel Head */
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 8px 8px 0 0;
+            font-weight: 700;
+            font-size: .85rem;
+            letter-spacing: .02em;
+            text-transform: uppercase;
+        }
+
+        .panel-head.in {
+            background: var(--color-bg-subtle);
+            /* Changed from primary to subtle for consistency */
+            color: var(--color-text-main);
+            border: 1px solid var(--border);
+            border-bottom: none;
+        }
+
+        .panel-head.out {
+            background: var(--color-bg-subtle);
+            /* Changed from dark to subtle */
+            color: var(--color-text-main);
+            border: 1px solid var(--border);
+            border-bottom: none;
+        }
+
+        .ph-l {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ph-r {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Head Buttons */
+        .hbtn {
+            background: var(--color-bg-base);
+            border: 1px solid var(--border);
+            color: var(--color-text-muted);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: .75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .18s;
+        }
+
+        .hbtn:hover {
+            color: var(--color-text-main);
+            border-color: var(--color-text-muted);
+        }
+
+        /* View Toggle */
+        .vtabs {
+            display: flex;
+            background: var(--color-bg-base);
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .vtab {
+            padding: 3px 10px;
+            font-size: .75rem;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            transition: all .18s;
+        }
+
+        .vtab.on {
+            background: var(--color-primary);
+            color: #fff;
+        }
+
+        /* Editor Box */
+        .ebox {
+            display: flex;
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 0 0;
+            /* Squared for now, stats bar below will round */
+            background: var(--color-bg-base);
+            position: relative;
+        }
+
+        /* Line Numbers */
+        .lnum {
+            background: var(--color-bg-subtle);
+            color: var(--color-text-muted);
+            padding: 12px 8px;
+            min-width: 44px;
+            text-align: right;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            user-select: none;
+            white-space: pre;
+            overflow: hidden;
+            border-right: 1px solid var(--border);
+            flex-shrink: 0;
+            height: 420px;
+        }
+
+        /* Textarea */
+        textarea.ed {
+            flex: 1;
+            padding: 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            border: none;
+            outline: none;
+            resize: none;
+            background: transparent;
+            color: var(--color-text-main);
+            overflow: auto;
+            height: 420px;
+            white-space: pre;
+        }
+
+        textarea.ed:focus {
+            box-shadow: inset 0 0 0 2px rgba(var(--color-primary-rgb), 0.05);
+        }
+
+        textarea.ed[readonly] {
+            cursor: default;
+        }
+
+        /* Preview Pane */
+        .prev {
+            display: none;
+            flex: 1;
+            padding: 18px 20px;
+            overflow: auto;
+            height: 420px;
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--color-text-main);
+            background: var(--color-bg-base);
+        }
+
+        .prev.on {
+            display: block;
+        }
+
+        /* Preview Styles */
+        .prev h1,
+        .prev h2,
+        .prev h3 {
+            margin: 1em 0 .5em;
+            color: var(--color-text-main);
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .prev h1 {
+            font-size: 1.8em;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: .3em;
+        }
+
+        .prev h2 {
+            font-size: 1.5em;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: .3em;
+        }
+
+        .prev p {
+            margin-bottom: 1em;
+        }
+
+        .prev a {
+            color: var(--color-primary);
+            text-decoration: underline;
+        }
+
+        .prev ul,
+        .prev ol {
+            margin: 0 0 1em 2em;
+        }
+
+        .prev blockquote {
+            border-left: 4px solid var(--color-primary);
+            padding: 8px 16px;
+            background: var(--color-bg-subtle);
+            margin: 1em 0;
+            border-radius: 4px;
+        }
+
+        .prev code {
+            background: var(--color-bg-subtle);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+            font-size: .9em;
+            color: var(--color-primary);
+        }
+
+        .prev pre {
+            background: var(--color-bg-subtle);
+            padding: 12px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 1em 0;
+            border: 1px solid var(--border);
+        }
+
+        .prev pre code {
+            background: none;
+            padding: 0;
+            color: inherit;
+        }
+
+        .prev hr {
+            border: none;
+            border-top: 2px solid var(--border);
+            margin: 1.5em 0;
+        }
+
+        .prev table {
+            border-collapse: collapse;
+            margin: 1em 0;
+            width: 100%;
+        }
+
+        .prev th,
+        .prev td {
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+        }
+
+        .prev th {
+            background: var(--color-bg-subtle);
+            font-weight: 600;
+        }
+
+        .prev img {
+            max-width: 100%;
+            border-radius: 5px;
+        }
+
+        /* Stats Bar */
+        .sbar {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+            padding: 8px 14px;
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            font-size: .78rem;
+            color: var(--color-text-muted);
+        }
+
+        .stat span {
+            color: var(--color-text-main);
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .size-badge {
+            margin-left: auto;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: .75rem;
+            font-weight: 600;
+        }
+
+        .size-badge.dn {
+            background: rgba(var(--color-success-rgb), 0.15);
+            color: var(--color-success);
+        }
+
+        .size-badge.up {
+            background: rgba(var(--color-danger-rgb), 0.15);
+            color: var(--color-danger);
+        }
+
+        /* Resize Handle */
+        .rhandle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 10px 0;
+            cursor: ns-resize;
+            user-select: none;
+        }
+
+        .rbar {
+            width: 50px;
+            height: 4px;
+            background: var(--color-border);
+            border-radius: 4px;
+            transition: background .2s;
+        }
+
+        .rhandle:hover .rbar {
+            background: var(--color-primary);
+        }
+
+        .rlabel {
+            font-size: .75rem;
+            color: var(--color-text-muted);
+        }
+
+        /* Actions */
+        .acts {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding-top: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            border: none;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-p {
+            background: var(--color-primary);
+            color: #fff;
+        }
+
+        .btn-p:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-c {
+            background: var(--color-bg-subtle);
+            color: var(--color-text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-c:hover {
+            background: var(--color-bg-hover);
+        }
+
+        .btn-d {
+            background: var(--color-bg-subtle);
+            color: var(--color-primary);
+            border: 1.5px solid var(--color-primary);
+        }
+
+        .btn-d:hover {
+            background: var(--color-bg-hover);
+        }
+
+        /* Feature Grid */
+        .fgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .fcrd {
+            padding: 16px;
+            background: var(--color-bg-subtle);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .fcrd h4 {
+            margin: 0 0 6px;
+            font-size: .9rem;
+            color: var(--color-text-main);
+            font-weight: 600;
+        }
+
+        .fcrd p {
+            margin: 0;
+            font-size: .8rem;
+            color: var(--color-text-muted);
+        }
+
+        /* Steps Grid ("How to Use") */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .step-card {
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .snum {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            background: var(--color-primary);
+            color: #fff;
+            font-weight: 700;
+            font-size: .85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-card h4 {
+            font-size: .9rem;
+            font-weight: 700;
+            margin: 0 0 4px;
+            color: var(--color-text-main);
+        }
+
+        .step-card p {
+            font-size: .85rem;
+            color: var(--color-text-muted);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* FAQ Interactive Styles */
+        .faq-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            background: var(--color-bg-subtle);
+            transition: border-color 0.3s;
+        }
+
+        .faq-item:hover {
+            border-color: var(--color-primary);
+        }
+
+        .faq-q {
+            padding: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--color-text-main);
+            background: var(--color-bg-subtle);
+            user-select: none;
+        }
+
+        .faq-icon {
+            color: var(--color-text-muted);
+            font-size: 1.2rem;
+            font-weight: 400;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-a {
+            padding: 0 16px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            color: var(--color-text-muted);
+            background: var(--color-bg-base);
+            opacity: 0;
+        }
+
+        .faq-item.open .faq-a {
+            padding: 16px;
+            max-height: 500px;
+            border-top: 1px solid var(--border);
+            opacity: 1;
+        }
+
+        .faq-item.open .faq-icon {
+            transform: rotate(45deg);
+            color: var(--color-primary);
+        }
+
+        @media (max-width: 860px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            textarea.ed,
+            .prev,
+            .lnum {
+                height: 280px;
+            }
+        }
+
+        /* Content Section Styles (from other pages) */
+        .content-section {
+            background: var(--color-bg-surface);
+            border: 2px solid var(--border);
+            border-radius: var(--border-radius-md);
+            padding: 32px;
+            margin-bottom: 32px;
+            margin-right: 300px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .content-section h2 {
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: var(--color-text-main);
+        }
+
+        @media (max-width: 1200px) {
+            .content-section {
+                margin-right: 0;
+            }
+        }
+    </style>
+
+    <!-- Theme Script -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+        .app-layout {
+            margin-top: var(--header-height);
+        }
+
+        @media (max-width: 1200px) {
+            .content-section {
+                margin-right: 0;
+            }
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            
+            <div class="brand">
+                <a href="index.html" class="brand-link"
+                    style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+            </div>
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        
+        
+
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>🔄 HTML ⇄ Markdown Converter</h1>
+                    <p class="subtitle">Convert between HTML and Markdown formats instantly — accurate, fast, and 100%
+                        browser-based</p>
+                </div>
+            </div>
+
+            <div class="converter-section">
+                <!-- TABS -->
+                <div class="tabs">
+                    <button class="tab on" id="t-h2m" onclick="switchMode('h2m',this)">HTML → Markdown</button>
+                    <button class="tab" id="t-m2h" onclick="switchMode('m2h',this)">Markdown → HTML</button>
+                </div>
+
+                <!-- ══ HTML → MARKDOWN ══ -->
+                <div class="mode on" id="mode-h2m">
+                    <div class="grid">
+                        <div class="panel">
+                            <div class="panel-head in">
+                                <div class="ph-l">HTML INPUT</div>
+                                <div class="ph-r">
+                                    <button class="hbtn" onclick="loadDemo('h2m')">📄 Demo</button>
+                                    <button class="hbtn" onclick="clearMode('h2m')">✕ Clear</button>
+                                </div>
+                            </div>
+                            <div class="ebox">
+                                <div class="lnum" id="ln-hi">1</div>
+                                <textarea class="ed" id="h2m-in"
+                                    placeholder="Paste your HTML here…&#10;&#10;Example:&#10;&lt;h1&gt;Hello World&lt;/h1&gt;&#10;&lt;p&gt;This is &lt;strong&gt;bold&lt;/strong&gt; text with a &lt;a href=&quot;https://example.com&quot;&gt;link&lt;/a&gt;.&lt;/p&gt;"
+                                    oninput="onType('h2m')" onscroll="syncLN('h2m', 'in')"></textarea>
+                            </div>
+                            <div class="sbar">
+                                <div class="stat">Lines:<span id="h2m-il">0</span></div>
+                                <div class="stat">Chars:<span id="h2m-ic">0</span></div>
+                                <div class="stat">Words:<span id="h2m-iw">0</span></div>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-head out">
+                                <div class="ph-l">MARKDOWN OUTPUT</div>
+                                <div class="ph-r">
+                                    <div class="vtabs">
+                                        <button class="vtab on" id="vr-h2m" onclick="viewRaw('h2m')">Raw</button>
+                                        <button class="vtab" id="vp-h2m" onclick="viewPrev('h2m')">Preview</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ebox">
+                                <div class="lnum" id="ln-ho">1</div>
+                                <textarea class="ed" id="h2m-out" readonly
+                                    placeholder="Converted Markdown appears here…"
+                                    onscroll="syncLN('h2m', 'out')"></textarea>
+                                <div class="prev" id="pv-h2m"></div>
+                            </div>
+                            <div class="sbar">
+                                <div class="stat">Lines:<span id="h2m-ol">0</span></div>
+                                <div class="stat">Chars:<span id="h2m-oc">0</span></div>
+                                <div class="stat">Words:<span id="h2m-ow">0</span></div>
+                                <span class="size-badge" id="h2m-badge"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rhandle" id="rh-h2m">
+                        <div class="rbar"></div><span class="rlabel">drag to resize</span>
+                        <div class="rbar"></div>
+                    </div>
+
+                    <div class="acts">
+                        <button class="btn btn-p" onclick="convert('h2m')">🔄 Convert Now</button>
+                        <button class="btn btn-c" onclick="copyOut('h2m-out')">📋 Copy Markdown</button>
+                        <button class="btn btn-d" onclick="dlOut('h2m-out','converted.md','text/markdown')">⬇️ Download
+                            .md</button>
+                    </div>
+                </div>
+
+                <!-- ══ MARKDOWN → HTML ══ -->
+                <div class="mode" id="mode-m2h">
+                    <div class="grid">
+                        <div class="panel">
+                            <div class="panel-head in">
+                                <div class="ph-l">MARKDOWN INPUT</div>
+                                <div class="ph-r">
+                                    <button class="hbtn" onclick="loadDemo('m2h')">📄 Demo</button>
+                                    <button class="hbtn" onclick="clearMode('m2h')">✕ Clear</button>
+                                </div>
+                            </div>
+                            <div class="ebox">
+                                <div class="lnum" id="ln-mi">1</div>
+                                <textarea class="ed" id="m2h-in"
+                                    placeholder="Paste your Markdown here…&#10;&#10;Example:&#10;# Hello World&#10;This is **bold** text with a [link](https://example.com)."
+                                    oninput="onType('m2h')" onscroll="syncLN('m2h', 'in')"></textarea>
+                            </div>
+                            <div class="sbar">
+                                <div class="stat">Lines:<span id="m2h-il">0</span></div>
+                                <div class="stat">Chars:<span id="m2h-ic">0</span></div>
+                                <div class="stat">Words:<span id="m2h-iw">0</span></div>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-head out">
+                                <div class="ph-l">HTML OUTPUT</div>
+                                <div class="ph-r">
+                                    <div class="vtabs">
+                                        <button class="vtab on" id="vr-m2h" onclick="viewRaw('m2h')">Raw</button>
+                                        <button class="vtab" id="vp-m2h" onclick="viewPrev('m2h')">Preview</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ebox">
+                                <div class="lnum" id="ln-mo">1</div>
+                                <textarea class="ed" id="m2h-out" readonly placeholder="Converted HTML appears here…"
+                                    onscroll="syncLN('m2h', 'out')"></textarea>
+                                <div class="prev" id="pv-m2h"></div>
+                            </div>
+                            <div class="sbar">
+                                <div class="stat">Lines:<span id="m2h-ol">0</span></div>
+                                <div class="stat">Chars:<span id="m2h-oc">0</span></div>
+                                <div class="stat">Words:<span id="m2h-ow">0</span></div>
+                                <span class="size-badge" id="m2h-badge"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rhandle" id="rh-m2h">
+                        <div class="rbar"></div><span class="rlabel">drag to resize</span>
+                        <div class="rbar"></div>
+                    </div>
+
+                    <div class="acts">
+                        <button class="btn btn-p" onclick="convert('m2h')">🔄 Convert Now</button>
+                        <button class="btn btn-c" onclick="copyOut('m2h-out')">📋 Copy HTML</button>
+                        <button class="btn btn-d" onclick="dlOut('m2h-out','converted.html','text/html')">⬇️ Download
+                            .html</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How To Use -->
+            <div class="content-section">
+                <h2>📖 How to Use This Tool</h2>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="snum">1</div>
+                        <div>
+                            <h4>Choose Mode</h4>
+                            <p>Select tabs above for <strong>HTML → Markdown</strong> or <strong>Markdown →
+                                    HTML</strong>.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="snum">2</div>
+                        <div>
+                            <h4>Enter Content</h4>
+                            <p>Type, paste code, or click <strong>Demo</strong> to see a quick example.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="snum">3</div>
+                        <div>
+                            <h4>Convert</h4>
+                            <p>Conversion happens automatically as you type (or click <strong>Convert Now</strong>).</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="snum">4</div>
+                        <div>
+                            <h4>Preview & Export</h4>
+                            <p>Check the <strong>Preview</strong> tab, then Copy or Download your file.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fgrid">
+                    <div class="fcrd">
+                        <h4>⚡ Real-time</h4>
+                        <p>Auto-converts as you type</p>
+                    </div>
+                    <div class="fcrd">
+                        <h4>👁️ Live Preview</h4>
+                        <p>See rendered output instantly</p>
+                    </div>
+                    <div class="fcrd">
+                        <h4>📊 Stats Bar</h4>
+                        <p>Lines, chars, words always visible</p>
+                    </div>
+                    <div class="fcrd">
+                        <h4>🔢 Line Numbers</h4>
+                        <p>Synced vertical line numbers</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="content-section">
+                <h2>❓ Frequently Asked Questions</h2>
+                <div class="faq-item">
+                    <div class="faq-q" onclick="toggleFaq(this)">What conversions does this tool support? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-a">Both directions — HTML to Markdown and Markdown to HTML. Use the tabs at the top
+                        to switch between modes.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q" onclick="toggleFaq(this)">What HTML elements are supported? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-a">h1–h6 headings, paragraphs, bold, italic, strikethrough, links, images, lists
+                        (nested), blockquotes, code blocks with language tags, tables, and horizontal rules.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q" onclick="toggleFaq(this)">What Markdown syntax is supported? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-a">ATX headings (#), **bold**, *italic*, ~~strikethrough~~, [links](url),
+                        ![images](url), `code`, fenced code blocks, blockquotes, lists, tables (GFM), and horizontal
+                        rules.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q" onclick="toggleFaq(this)">What is the Preview tab? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-a">The Preview tab renders the output visually. For Markdown output you see
+                        formatted text; for HTML output you see the actual rendered web page.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q" onclick="toggleFaq(this)">Is my code sent to a server? <span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-a">No. Everything runs 100% in your browser using JavaScript. Your code never leaves
+                        your device.</div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                            <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                            <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                            <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                            <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                            <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                            <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                            <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                            <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                            <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                            <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                            <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                            <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                            <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script>
+        if (typeof toolsData !== 'undefined') {
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+            toolsData.length = 0;
+            toolsData.push(...converters);
+        }
+    </script>
+    <script src="js/script.js"></script>
+    <script>
+        /* ===========================================
+           LOGIC: HTML <-> MARKDOWN
+        =========================================== */
+
+        // Demo Data
+        var DEMO_HTML = '<h1>Demo: HTML to Markdown</h1>\n<p>This shows <strong>bold</strong>, <em>italic</em>, and <del>strikethrough</del> text.</p>\n<h2>Lists</h2>\n<ul>\n  <li>First item</li>\n  <li>Second item\n    <ul>\n      <li>Nested A</li>\n      <li>Nested B</li>\n    </ul>\n  </li>\n</ul>\n<ol>\n  <li>Step one</li>\n  <li>Step two</li>\n</ol>\n<h2>Link &amp; Code</h2>\n<p>Visit <a href="https://example.com" title="Example">example.com</a> for more.</p>\n<p>Inline: <code>const x = 42;</code></p>\n<pre><code class="language-javascript">function hello(name) {\n  return `Hello, ${name}!`;\n}\nconsole.log(hello("World"));</code></pre>\n<blockquote><p>Markdown is easier to read than HTML.</p></blockquote>\n<hr>\n<table>\n  <thead><tr><th>Element</th><th>Markdown</th></tr></thead>\n  <tbody>\n    <tr><td>Bold</td><td>**text**</td></tr>\n    <tr><td>Italic</td><td>*text*</td></tr>\n  </tbody>\n</table>';
+
+        var DEMO_MD = '# Demo: Markdown to HTML\n\nThis shows **bold**, *italic*, and ~~strikethrough~~ text.\n\n## Lists\n\n- First item\n- Second item\n  - Nested A\n  - Nested B\n\n1. Step one\n2. Step two\n\n## Link & Code\n\nVisit [example.com](https://example.com "Example") for more.\n\nInline: `const x = 42;`\n\n```javascript\nfunction hello(name) {\n  return `Hello, ${name}!`;\n}\nconsole.log(hello("World"));\n```\n\n> Markdown is easier to read than HTML.\n\n---\n\n| Element | Markdown |\n|---------|----------|\n| Bold    | **text** |\n| Italic  | *text*   |';
+
+        /* HTML -> MARKDOWN */
+        function htmlToMd(html) {
+            if (!html || !html.trim()) return '';
+            var div = document.createElement('div');
+            div.innerHTML = html;
+
+            function convert(node) {
+                if (node.nodeType === 3) {
+                    return node.textContent.replace(/([\\`*_{}[\]()#+\-.!|~])/g, '\\$1');
+                }
+                if (node.nodeType !== 1) return '';
+
+                var tag = node.tagName.toLowerCase();
+                var skip = ['head', 'script', 'style', 'meta', 'link', 'button', 'input', 'select', 'form', 'iframe', 'canvas', 'svg', 'video', 'audio'];
+                if (skip.indexOf(tag) !== -1) return '';
+
+                function inner() {
+                    var s = '';
+                    for (var i = 0; i < node.childNodes.length; i++) s += convert(node.childNodes[i]);
+                    return s;
+                }
+                function trim(s) { return s.trim(); }
+
+                switch (tag) {
+                    case 'h1': return '# ' + trim(inner()) + '\n\n';
+                    case 'h2': return '## ' + trim(inner()) + '\n\n';
+                    case 'h3': return '### ' + trim(inner()) + '\n\n';
+                    case 'h4': return '#### ' + trim(inner()) + '\n\n';
+                    case 'h5': return '##### ' + trim(inner()) + '\n\n';
+                    case 'h6': return '###### ' + trim(inner()) + '\n\n';
+                    case 'p': { var c = trim(inner()); return c ? c + '\n\n' : ''; }
+                    case 'br': return '  \n';
+                    case 'hr': return '\n---\n\n';
+                    case 'b': case 'strong': { var c = trim(inner()); return c ? '**' + c + '**' : ''; }
+                    case 'i': case 'em': { var c = trim(inner()); return c ? '*' + c + '*' : ''; }
+                    case 'del': case 's': { var c = trim(inner()); return c ? '~~' + c + '~~' : ''; }
+                    case 'code': {
+                        var p = node.parentNode;
+                        if (p && p.tagName && p.tagName.toLowerCase() === 'pre') return node.textContent;
+                        var c = node.textContent.trim();
+                        return c ? '`' + c + '`' : '';
+                    }
+                    case 'pre': {
+                        var codeEl = node.querySelector('code');
+                        var raw = codeEl ? codeEl.textContent : node.textContent;
+                        var cls = codeEl ? codeEl.className : '';
+                        var langMatch = cls.match(/language-(\S+)/);
+                        var lang = langMatch ? langMatch[1] : '';
+                        return '```' + lang + '\n' + raw.replace(/\n$/, '') + '\n```\n\n';
+                    }
+                    case 'blockquote': {
+                        var bqInner = '';
+                        for (var i = 0; i < node.childNodes.length; i++) bqInner += convert(node.childNodes[i]);
+                        var lines = bqInner.trim().split('\n');
+                        return lines.map(function (l) { return '> ' + l; }).join('\n') + '\n\n';
+                    }
+                    case 'a': {
+                        var href = node.getAttribute('href') || '';
+                        var title = node.getAttribute('title');
+                        var c = trim(inner());
+                        if (!c) return href;
+                        return '[' + c + '](' + href + (title ? ' "' + title + '"' : '') + ')';
+                    }
+                    case 'img': {
+                        var src = node.getAttribute('src') || '';
+                        var alt = node.getAttribute('alt') || '';
+                        var title = node.getAttribute('title');
+                        return '![' + alt + '](' + src + (title ? ' "' + title + '"' : '') + ')';
+                    }
+                    case 'ul': return convertList(node, false, 0) + '\n';
+                    case 'ol': return convertList(node, true, 0) + '\n';
+                    case 'li': return '';
+                    case 'table': return convertTable(node);
+                    case 'thead': case 'tbody': case 'tfoot':
+                    case 'tr': case 'th': case 'td': return '';
+                    default: return inner();
+                }
+            }
+
+            function convertList(listNode, ordered, depth) {
+                var indent = new Array(depth * 2 + 1).join(' ');
+                var idx = 0, out = '';
+                for (var i = 0; i < listNode.childNodes.length; i++) {
+                    var child = listNode.childNodes[i];
+                    if (child.nodeType !== 1 || child.tagName.toLowerCase() !== 'li') continue;
+                    idx++;
+                    var text = '', nested = '';
+                    for (var j = 0; j < child.childNodes.length; j++) {
+                        var c = child.childNodes[j];
+                        var ct = c.tagName ? c.tagName.toLowerCase() : '';
+                        if (ct === 'ul' || ct === 'ol') {
+                            nested += convertList(c, ct === 'ol', depth + 1);
+                        } else {
+                            text += convert(c);
+                        }
+                    }
+                    var bullet = ordered ? (idx + '.') : '-';
+                    out += indent + bullet + ' ' + text.trim();
+                    if (nested) out += '\n' + nested.trimRight();
+                    out += '\n';
+                }
+                return out;
+            }
+
+            function convertTable(table) {
+                var rows = table.querySelectorAll('tr');
+                if (!rows.length) return '';
+                var data = [];
+                for (var i = 0; i < rows.length; i++) {
+                    var cells = rows[i].querySelectorAll('th,td');
+                    var row = [];
+                    for (var j = 0; j < cells.length; j++) row.push(cells[j].textContent.replace(/\|/g, '\\|').trim());
+                    data.push(row);
+                }
+                var colN = 0;
+                for (var i = 0; i < data.length; i++) colN = Math.max(colN, data[i].length);
+                var widths = [];
+                for (var c = 0; c < colN; c++) {
+                    var w = 3;
+                    for (var r = 0; r < data.length; r++) w = Math.max(w, (data[r][c] || '').length);
+                    widths.push(w);
+                }
+                function fmtRow(row) {
+                    var cells = [];
+                    for (var c = 0; c < colN; c++) {
+                        var s = row[c] || '';
+                        while (s.length < widths[c]) s += ' ';
+                        cells.push(s);
+                    }
+                    return '| ' + cells.join(' | ') + ' |';
+                }
+                var sep = '| ' + widths.map(function (w) { return new Array(w + 1).join('-'); }).join(' | ') + ' |';
+                var out = fmtRow(data[0]) + '\n' + sep + '\n';
+                for (var i = 1; i < data.length; i++) out += fmtRow(data[i]) + '\n';
+                return out + '\n';
+            }
+
+            var md = convert(div);
+            return md.replace(/\n{3,}/g, '\n\n').trim();
+        }
+
+        /* MARKDOWN -> HTML */
+        function mdToHtml(md) {
+            if (!md || !md.trim()) return '';
+
+            // Protect code blocks
+            var codeBlocks = [];
+            md = md.replace(/```([\w-]*)\n([\s\S]*?)```/g, function (_, lang, code) {
+                var idx = codeBlocks.length;
+                codeBlocks.push('<pre><code' + (lang ? ' class="language-' + lang + '"' : '') + '>' + esc(code.replace(/\n$/, '')) + '</code></pre>');
+                return '\x00CB' + idx + '\x00';
+            });
+
+            // Protect inline code
+            var inlineCodes = [];
+            md = md.replace(/`([^`\n]+)`/g, function (_, c) {
+                var idx = inlineCodes.length;
+                inlineCodes.push('<code>' + esc(c) + '</code>');
+                return '\x00IC' + idx + '\x00';
+            });
+
+            var lines = md.split('\n');
+            var out = '';
+            var i = 0;
+
+            while (i < lines.length) {
+                var line = lines[i];
+
+                var cbm = line.match(/^\x00CB(\d+)\x00$/);
+                if (cbm) { out += codeBlocks[+cbm[1]] + '\n'; i++; continue; }
+
+                var hm = line.match(/^(#{1,6})\s+(.*)/);
+                if (hm) {
+                    var n = hm[1].length;
+                    out += '<h' + n + '>' + inl(hm[2].trim(), inlineCodes) + '</h' + n + '>\n';
+                    i++; continue;
+                }
+
+                if (/^(\*{3,}|-{3,}|_{3,})\s*$/.test(line.trim())) {
+                    out += '<hr>\n'; i++; continue;
+                }
+
+                if (/^>\s?/.test(line)) {
+                    var bq = [];
+                    while (i < lines.length && /^>\s?/.test(lines[i])) {
+                        bq.push(lines[i].replace(/^>\s?/, ''));
+                        i++;
+                    }
+                    out += '<blockquote>\n' + mdToHtml(bq.join('\n')) + '</blockquote>\n';
+                    continue;
+                }
+
+                if (/^(\s*)[-*+]\s/.test(line)) {
+                    var r = buildUL(lines, i);
+                    out += r.html; i = r.next; continue;
+                }
+
+                if (/^(\s*)\d+[.)]\s/.test(line)) {
+                    var r = buildOL(lines, i);
+                    out += r.html; i = r.next; continue;
+                }
+
+                if (line.indexOf('|') !== -1 && i + 1 < lines.length && /^\|?[\s\-:|]+\|/.test(lines[i + 1])) {
+                    var r = buildTable(lines, i, inlineCodes);
+                    if (r) { out += r.html; i = r.next; continue; }
+                }
+
+                if (!line.trim()) { i++; continue; }
+
+                var para = [];
+                while (i < lines.length) {
+                    var l = lines[i];
+                    if (!l.trim()) break;
+                    if (/^#{1,6}\s/.test(l)) break;
+                    if (/^(\*{3,}|-{3,}|_{3,})\s*$/.test(l.trim())) break;
+                    if (/^>\s?/.test(l)) break;
+                    if (/^(\s*)[-*+]\s/.test(l)) break;
+                    if (/^(\s*)\d+[.)]\s/.test(l)) break;
+                    if (/^\x00CB/.test(l)) break;
+                    if (l.indexOf('|') !== -1 && i + 1 < lines.length && /^\|?[\s\-:|]+\|/.test(lines[i + 1])) break;
+                    para.push(l);
+                    i++;
+                }
+                if (para.length) out += '<p>' + inl(para.join(' ').trim(), inlineCodes) + '</p>\n';
+            }
+            return out;
+        }
+
+        function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+        function inl(text, codes) {
+            var s = text;
+            s = s.replace(/\x00IC(\d+)\x00/g, function (_, i) { return codes[+i]; });
+            s = s.replace(/!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)/g, function (_, alt, src, title) {
+                return '<img src="' + src + '" alt="' + alt + '"' + (title ? ' title="' + title + '"' : '') + '>';
+            });
+            s = s.replace(/\[([^\]]+)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)/g, function (_, txt, href, title) {
+                return '<a href="' + href + '"' + (title ? ' title="' + title + '"' : '') + '>' + txt + '</a>';
+            });
+            s = s.replace(/\*{3}(.+?)\*{3}/g, '<strong><em>$1</em></strong>');
+            s = s.replace(/\*{2}(.+?)\*{2}/g, '<strong>$1</strong>');
+            s = s.replace(/_{2}(.+?)_{2}/g, '<strong>$1</strong>');
+            s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+            s = s.replace(/_([^_\n]+)_/g, '<em>$1</em>');
+            s = s.replace(/~~(.+?)~~/g, '<del>$1</del>');
+            return s;
+        }
+
+        function buildUL(lines, start) { return buildList(lines, start, false); }
+        function buildOL(lines, start) { return buildList(lines, start, true); }
+
+        function buildList(lines, start, ordered) {
+            var baseInd = lines[start].match(/^(\s*)/)[1].length;
+            var rx = ordered ? /^(\s*)\d+[.)]\s+(.*)/ : /^(\s*)[-*+]\s+(.*)/;
+            var tag = ordered ? 'ol' : 'ul';
+            var html = '<' + tag + '>\n';
+            var i = start;
+
+            while (i < lines.length) {
+                var m = lines[i].match(rx);
+                if (!m) break;
+                var ind = m[1].length;
+                if (ind < baseInd) break;
+                if (ind > baseInd) { i++; continue; }
+                var content = m[2];
+                i++;
+                var nested = '';
+                while (i < lines.length && lines[i].trim()) {
+                    var nInd = lines[i].match(/^(\s*)/)[1].length;
+                    if (nInd <= baseInd && /^(\s*)[-*+\d]/.test(lines[i])) break;
+                    if (nInd > baseInd) {
+                        var isOl = /^(\s*)\d+[.)]\s/.test(lines[i]);
+                        var isUl = /^(\s*)[-*+]\s/.test(lines[i]);
+                        if (isOl || isUl) {
+                            var r = buildList(lines, i, isOl);
+                            nested += r.html; i = r.next;
+                        } else { content += ' ' + lines[i].trim(); i++; }
+                    } else break;
+                }
+                html += '<li>' + inl(content, []) + nested + '</li>\n';
+            }
+            html += '</' + tag + '>\n';
+            return { html: html, next: i };
+        }
+
+        function buildTable(lines, start, codes) {
+            var header = lines[start];
+            if (header.indexOf('|') === -1) return null;
+            var sep = lines[start + 1] || '';
+            if (!/^\|?[\s\-:|]+\|/.test(sep)) return null;
+
+            function parseRow(row) { return row.replace(/^\||\|$/g, '').split('|').map(function (s) { return s.trim(); }); }
+
+            var headers = parseRow(header);
+            var aligns = parseRow(sep).map(function (s) {
+                if (/^:-+:$/.test(s)) return 'center';
+                if (/-+:$/.test(s)) return 'right';
+                return 'left';
+            });
+            var html = '<table>\n<thead>\n<tr>\n';
+            for (var h = 0; h < headers.length; h++) {
+                html += '<th style="text-align:' + (aligns[h] || 'left') + '">' + inl(headers[h], codes) + '</th>\n';
+            }
+            html += '</tr>\n</thead>\n<tbody>\n';
+            var i = start + 2;
+            while (i < lines.length && lines[i].trim() && lines[i].indexOf('|') !== -1) {
+                var cells = parseRow(lines[i]);
+                html += '<tr>\n';
+                for (var c = 0; c < cells.length; c++) {
+                    html += '<td style="text-align:' + (aligns[c] || 'left') + '">' + inl(cells[c], codes) + '</td>\n';
+                }
+                html += '</tr>\n';
+                i++;
+            }
+            html += '</tbody>\n</table>\n';
+            return { html: html, next: i };
+        }
+
+        /* ===========================================
+           UI CONTROLS
+        =========================================== */
+        var debTimers = {};
+
+        function onType(mode) {
+            updateLN(mode);
+            updateStats(mode, 'in');
+            clearTimeout(debTimers[mode]);
+            debTimers[mode] = setTimeout(function () { convert(mode); }, 300);
+        }
+
+        function convert(mode) {
+            if (mode === 'h2m') {
+                var inp = document.getElementById('h2m-in').value;
+                var result = htmlToMd(inp);
+                document.getElementById('h2m-out').value = result;
+                document.getElementById('pv-h2m').innerHTML = result ? mdToHtml(result) : '<p style="color:var(--color-text-muted);font-style:italic">Preview will appear here…</p>';
+                updateLN_out('ho', 'h2m-out');
+                updateStats('h2m', 'out');
+                showBadge('h2m', inp.length, result.length);
+            } else {
+                var inp = document.getElementById('m2h-in').value;
+                var result = mdToHtml(inp);
+                document.getElementById('m2h-out').value = result;
+                document.getElementById('pv-m2h').innerHTML = result ? result : '<p style="color:var(--color-text-muted);font-style:italic">Preview will appear here…</p>';
+                updateLN_out('mo', 'm2h-out');
+                updateStats('m2h', 'out');
+                showBadge('m2h', inp.length, result.length);
+            }
+        }
+
+        function updateLN(mode) {
+            var inId = mode === 'h2m' ? 'h2m-in' : 'm2h-in';
+            var lnId = mode === 'h2m' ? 'ln-hi' : 'ln-mi';
+            setLineNums(inId, lnId);
+        }
+        function updateLN_out(lnId, taId) { setLineNums(taId, lnId); }
+
+        function setLineNums(taId, lnId) {
+            var ta = document.getElementById(taId);
+            var ln = document.getElementById(lnId);
+            if (!ta || !ln) return;
+            var count = ta.value ? ta.value.split('\n').length : 1;
+            var nums = '';
+            for (var i = 1; i <= count; i++) nums += i + '\n';
+            ln.textContent = nums;
+        }
+
+        function syncLN(mode, side) {
+            var taId = mode + '-' + side;
+            var lnId = mode === 'h2m' ? (side === 'in' ? 'ln-hi' : 'ln-ho') : (side === 'in' ? 'ln-mi' : 'ln-mo');
+            var ta = document.getElementById(taId);
+            var ln = document.getElementById(lnId);
+            if (ta && ln) ln.scrollTop = ta.scrollTop;
+        }
+
+        function updateStats(mode, side) {
+            var taId = mode + '-' + side;
+            var ta = document.getElementById(taId);
+            if (!ta) return;
+            var v = ta.value;
+            var lines = v ? v.split('\n').length : 0;
+            var chars = v.length;
+            var words = v.trim() ? v.trim().split(/\s+/).length : 0;
+            var pfx = mode + '-' + (side === 'in' ? 'i' : 'o');
+            setText(pfx + 'l', lines);
+            setText(pfx + 'c', chars);
+            setText(pfx + 'w', words);
+        }
+
+        function setText(id, val) {
+            var el = document.getElementById(id);
+            if (el) el.textContent = val;
+        }
+
+        function showBadge(mode, inLen, outLen) {
+            var el = document.getElementById(mode + '-badge');
+            if (!el) return;
+            if (!inLen || !outLen) { el.innerHTML = ''; return; }
+            var pct = Math.round((1 - outLen / inLen) * 100);
+            var dn = pct >= 0;
+            el.innerHTML = (dn ? '↓' : '↑') + Math.abs(pct) + '% size';
+            el.className = 'size-badge ' + (dn ? 'dn' : 'up');
+        }
+
+        function viewRaw(mode) {
+            var ta = document.getElementById(mode + '-out');
+            var ln = document.getElementById('ln-' + (mode === 'h2m' ? 'ho' : 'mo'));
+            var pv = document.getElementById('pv-' + mode);
+            ta.style.display = ''; if (ln) ln.style.display = '';
+            pv.classList.remove('on');
+            document.getElementById('vr-' + mode).classList.add('on');
+            document.getElementById('vp-' + mode).classList.remove('on');
+        }
+
+        function viewPrev(mode) {
+            var ta = document.getElementById(mode + '-out');
+            var ln = document.getElementById('ln-' + (mode === 'h2m' ? 'ho' : 'mo'));
+            var pv = document.getElementById('pv-' + mode);
+            ta.style.display = 'none'; if (ln) ln.style.display = 'none';
+            pv.classList.add('on');
+            document.getElementById('vr-' + mode).classList.remove('on');
+            document.getElementById('vp-' + mode).classList.add('on');
+        }
+
+        function switchMode(mode, btn) {
+            document.querySelectorAll('.mode').forEach(function (el) { el.classList.remove('on'); });
+            document.querySelectorAll('.tab').forEach(function (b) { b.classList.remove('on'); });
+            document.getElementById('mode-' + mode).classList.add('on');
+            btn.classList.add('on');
+        }
+
+        function loadDemo(mode) {
+            var ta = document.getElementById(mode === 'h2m' ? 'h2m-in' : 'm2h-in');
+            ta.value = mode === 'h2m' ? DEMO_HTML : DEMO_MD;
+            onType(mode);
+        }
+
+        function clearMode(mode) {
+            document.getElementById(mode === 'h2m' ? 'h2m-in' : 'm2h-in').value = '';
+            onType(mode);
+        }
+
+        async function copyOut(id) {
+            var ta = document.getElementById(id);
+            if (!ta.value.trim()) { toast('Nothing to copy!', 'error'); return; }
+            try {
+                await navigator.clipboard.writeText(ta.value);
+                toast('📋 Copied!', 'success');
+            } catch {
+                ta.select(); document.execCommand('copy');
+                toast('📋 Copied!', 'success');
+            }
+        }
+
+        function dlOut(id, filename, mime) {
+            var content = document.getElementById(id).value;
+            if (!content.trim()) { toast('Nothing to download!', 'error'); return; }
+            var blob = new Blob([content], { type: mime });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click();
+            document.body.removeChild(a); URL.revokeObjectURL(url);
+            toast('⬇️ Downloaded: ' + filename, 'success');
+        }
+
+        // Simple Toast
+        let _tt;
+        function toast(msg, type = 'info') {
+            const el = document.getElementById('toast');
+            clearTimeout(_tt);
+            el.className = 'show ' + type;
+            el.textContent = msg;
+            _tt = setTimeout(() => { el.className = ''; }, 3000);
+        }
+
+        function toggleFaq(el) {
+            el.parentElement.classList.toggle('open');
+            // Toggle icon rotation if we had one separate, but here we reuse
+            const icon = el.querySelector('.faq-icon');
+            if (icon) {
+                icon.style.transform = el.parentElement.classList.contains('open') ? 'rotate(45deg)' : 'rotate(0)';
+            }
+        }
+
+        /* RESIZE LOGIC */
+        function initResize(handleId, inId, outId, pvId) {
+            var handle = document.getElementById(handleId);
+            if (!handle) return;
+            var drag = false, startY = 0, startH = 0;
+
+            function getEl(id) { return document.getElementById(id); }
+
+            function startDrag(y) {
+                drag = true; startY = y;
+                var el = getEl(inId);
+                startH = el ? el.offsetHeight : 420;
+                document.body.style.userSelect = 'none';
+                document.body.style.cursor = 'ns-resize';
+            }
+            function moveDrag(y) {
+                if (!drag) return;
+                var h = Math.max(140, Math.min(900, startH + y - startY));
+                [inId, outId, pvId].forEach(id => {
+                    var e = getEl(id);
+                    if (e) e.style.height = h + 'px';
+                });
+                // Resize Line numbers
+                var lnIn = getEl(inId) ? getEl(inId).parentNode.querySelector('.lnum') : null;
+                var lnOut = getEl(outId) ? getEl(outId).parentNode.querySelector('.lnum') : null;
+                if (lnIn) lnIn.style.height = h + 'px';
+                if (lnOut) lnOut.style.height = h + 'px';
+            }
+            function endDrag() {
+                drag = false;
+                document.body.style.userSelect = '';
+                document.body.style.cursor = '';
+            }
+
+            handle.addEventListener('mousedown', function (e) { startDrag(e.clientY); e.preventDefault(); });
+            document.addEventListener('mousemove', function (e) { moveDrag(e.clientY); });
+            document.addEventListener('mouseup', endDrag);
+        }
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check URL Params
+            const urlParams = new URLSearchParams(window.location.search);
+            const mode = urlParams.get('mode');
+            if (mode === 'markdown-to-html') {
+                switchMode('m2h', document.getElementById('t-m2h'));
+            } else {
+                loadDemo('h2m'); // Default
+            }
+
+            // Init Resize handles
+            initResize('rh-h2m', 'h2m-in', 'h2m-out', 'pv-h2m');
+            initResize('rh-m2h', 'm2h-in', 'm2h-out', 'pv-m2h');
+        });
+
+    </script>
+</body>
+
+</html>

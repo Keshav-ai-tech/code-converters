@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Free online JSON to TypeScript Interface Generator and TypeScript to JSON Converter. Convert instantly with line numbers, syntax highlighting, copy & download. No sign-up needed.">
+    <meta name="keywords"
+        content="JSON to TypeScript, TypeScript to JSON, TypeScript interface generator, JSON converter, TypeScript types, online developer tool, TS interface, JSON sample generator">
+    <meta name="author" content="DevToolsHub">
+    <meta property="og:title" content="JSON ↔ TypeScript Converter - Free Online Tool">
+    <meta property="og:description"
+        content="Convert JSON to TypeScript interfaces and TypeScript interfaces back to JSON instantly. Free, private, browser-based.">
+    <meta property="og:type" content="website">
+    <title>JSON ↔ TypeScript Converter | Interface Generator & JSON Sample Tool</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* Tool Specific Variables - Mapped to Site Theme */
+        :root {
+            /* Map user's vars to site vars */
+            --white: var(--color-bg-base);
+            --gray-50: var(--color-bg-subtle);
+            --gray-100: var(--color-border);
+            --gray-200: var(--color-border-hover);
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: var(--color-text-muted);
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: var(--color-text-main);
+            --gray-900: var(--color-text-main);
+
+            --accent: var(--color-primary);
+            --accent-dark: var(--color-primary-hover);
+            --accent-light: var(--color-primary-light);
+            --accent-border: var(--color-primary);
+
+            --blue-600: #2563eb;
+            --blue-700: #1d4ed8;
+            --violet: #7c3aed;
+            --violet-light: #ede9fe;
+            --violet-border: #c4b5fd;
+            --success: var(--color-success);
+            --success-light: #d1fae5;
+            --success-border: #6ee7b7;
+            --error: var(--color-danger);
+            --error-light: #fee2e2;
+            --error-border: #fca5a5;
+            --amber: var(--color-warning);
+
+            --radius: var(--border-radius-md);
+            --radius-sm: var(--border-radius-sm);
+
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        /* Scoped Tool Styles */
+
+        /* Tab Switcher */
+        .tab-switcher-wrap {
+            margin: 0 auto;
+            padding: 0 0 20px;
+        }
+
+        .tab-switcher {
+            display: inline-flex;
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 22px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: var(--font-sans);
+            cursor: pointer;
+            border: none;
+            color: var(--color-text-muted);
+            background: transparent;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .tab-btn:hover {
+            color: var(--color-text-main);
+            background: var(--color-bg-hover);
+        }
+
+        .tab-btn.active {
+            background: var(--color-bg-base);
+            color: var(--color-text-main);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab-btn.active.json-to-ts {
+            color: var(--accent);
+        }
+
+        .tab-btn.active.ts-to-json {
+            color: var(--violet);
+        }
+
+        /* Tool Panel */
+        .tool-panel {
+            display: none;
+        }
+
+        .tool-panel.active {
+            display: block;
+        }
+
+        /* Controls Bar */
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .controls-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+
+        .controls-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            font-family: var(--font-sans);
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            line-height: 1;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-violet {
+            background: linear-gradient(135deg, var(--violet), #6d28d9);
+            color: white;
+            box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn-violet:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--color-bg-base);
+            color: var(--color-text-main);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-bg-hover);
+        }
+
+        .btn-sample-json {
+            background: var(--color-bg-subtle);
+            color: var(--amber);
+            border: 1px solid var(--amber);
+        }
+
+        .btn-sample-json:hover {
+            opacity: 0.8;
+        }
+
+        .btn-sample-ts {
+            background: var(--violet-light);
+            color: var(--violet);
+            border: 1px solid var(--violet-border);
+        }
+
+        .btn-sample-ts:hover {
+            opacity: 0.8;
+        }
+
+        .btn-danger {
+            background: var(--color-bg-base);
+            color: var(--error);
+            border: 1px solid var(--error-border);
+        }
+
+        .btn-danger:hover {
+            background: var(--error-light);
+        }
+
+        /* Option Groups */
+        .option-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 5px 10px;
+        }
+
+        .option-group label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .option-group input[type="text"] {
+            background: transparent;
+            border: none;
+            font-family: var(--font-sans);
+            font-size: 13px;
+            color: var(--color-text-main);
+            font-weight: 600;
+            outline: none;
+            max-width: 130px;
+        }
+
+        .option-group select {
+            background: transparent;
+            border: none;
+            font-family: var(--font-sans);
+            font-size: 13px;
+            color: var(--color-text-main);
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Editor Grid */
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .editor-panel {
+            background: var(--color-bg-base);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .editor-panel:focus-within {
+            border-color: var(--accent);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: var(--color-bg-subtle);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .panel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .dot-json {
+            background: var(--amber);
+        }
+
+        .dot-ts {
+            background: var(--accent);
+        }
+
+        .dot-violet {
+            background: var(--violet);
+        }
+
+        .dot-output-json {
+            background: var(--success);
+        }
+
+        .panel-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .panel-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: var(--font-sans);
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: var(--color-bg-base);
+            color: var(--color-text-muted);
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .panel-btn:hover {
+            background: var(--color-bg-hover);
+            color: var(--color-text-main);
+        }
+
+        .panel-btn.copy-success {
+            background: var(--success-light);
+            border-color: var(--success-border);
+            color: var(--success);
+        }
+
+        /* Editor Area */
+        .editor-wrapper {
+            display: flex;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .line-numbers {
+            background: var(--color-bg-subtle);
+            border-right: 1px solid var(--border);
+            width: 48px;
+            min-width: 48px;
+            flex-shrink: 0;
+            overflow-y: scroll;
+            overflow-x: hidden;
+            user-select: none;
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            line-height: 1.65;
+            text-align: right;
+            color: var(--color-text-muted);
+            scrollbar-width: none;
+        }
+
+        .line-numbers::-webkit-scrollbar {
+            display: none;
+        }
+
+        .line-numbers-inner {
+            padding: 14px 10px 14px 4px;
+            display: block;
+        }
+
+        .line-num {
+            display: block;
+            height: calc(12.5px * 1.65);
+            line-height: calc(12.5px * 1.65);
+        }
+
+        .code-area {
+            flex: 1;
+            overflow: auto;
+            background: var(--color-bg-base);
+            padding: 0;
+        }
+
+        textarea.editor {
+            display: block;
+            width: 100%;
+            min-height: 100%;
+            height: auto;
+            border: none;
+            outline: none;
+            resize: none;
+            padding: 14px;
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            line-height: 1.65;
+            color: var(--color-text-main);
+            background: transparent;
+            tab-size: 2;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow: visible;
+        }
+
+        .code-area::-webkit-scrollbar,
+        textarea.editor::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        .code-area::-webkit-scrollbar-track,
+        textarea.editor::-webkit-scrollbar-track {
+            background: var(--color-bg-subtle);
+        }
+
+        .code-area::-webkit-scrollbar-thumb,
+        textarea.editor::-webkit-scrollbar-thumb {
+            background: var(--color-border);
+            border-radius: 3px;
+        }
+
+        #outputPre,
+        #ts2jsonOutputPre {
+            margin: 0;
+            padding: 14px;
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            line-height: 1.65;
+            white-space: pre;
+            word-break: normal;
+            min-width: max-content;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 14px;
+            background: var(--color-bg-subtle);
+            border-top: 1px solid var(--border);
+            font-size: 11px;
+            color: var(--color-text-muted);
+            font-family: var(--font-mono);
+            flex-shrink: 0;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .status-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: var(--color-bg-base);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 2px 7px;
+            font-size: 11px;
+            color: var(--color-text-muted);
+        }
+
+        /* Message Box */
+        .message-box {
+            margin: 0 0 14px;
+            padding: 11px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .message-box.error {
+            background: var(--error-light);
+            color: var(--error);
+            border: 1px solid var(--error-border);
+            display: flex;
+        }
+
+        .message-box.success {
+            background: var(--success-light);
+            color: #065f46;
+            border: 1px solid var(--success-border);
+            display: flex;
+        }
+
+        /* Syntax Highlighting */
+        .ts-keyword {
+            color: var(--violet);
+            font-weight: 700;
+        }
+
+        .ts-interface-name {
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+
+        .ts-type {
+            color: #b45309;
+        }
+
+        .ts-optional {
+            color: #9333ea;
+        }
+
+        .ts-brace {
+            color: var(--gray-700);
+            font-weight: 700;
+        }
+
+        .ts-comment {
+            color: var(--gray-400);
+            font-style: italic;
+        }
+
+        .json-key {
+            color: #0f766e;
+            font-weight: 600;
+        }
+
+        .json-string {
+            color: #15803d;
+        }
+
+        .json-number {
+            color: #b45309;
+        }
+
+        .json-bool {
+            color: var(--violet);
+            font-weight: 600;
+        }
+
+        .json-null {
+            color: var(--gray-400);
+            font-style: italic;
+        }
+
+        .json-brace {
+            color: var(--gray-700);
+            font-weight: 700;
+        }
+
+        /* Size Control */
+        .size-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 5px 10px;
+        }
+
+        .size-controls label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .size-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--color-bg-base);
+            color: var(--color-text-main);
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            transition: all 0.1s ease;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .size-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .size-value {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-text-main);
+            min-width: 42px;
+            text-align: center;
+            font-family: var(--font-mono);
+        }
+
+        /* FAQ & Content */
+        .content-section {
+            background: var(--color-bg-surface);
+            border: 2px solid var(--border);
+            border-radius: var(--border-radius-md);
+            padding: 32px;
+            margin-bottom: 32px;
+            margin-right: 300px;
+            /* Sidebar offset */
+            box-shadow: var(--shadow-sm);
+        }
+
+        @media (max-width: 1200px) {
+            .content-section {
+                margin-right: 0;
+            }
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--color-text-main);
+            margin-bottom: 22px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-bottom: 52px;
+        }
+
+        .step-card {
+            background: var(--color-bg-base);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+
+        .step-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .step-number {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent-light), #dbeafe);
+            color: var(--accent);
+            font-size: 17px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            font-family: var(--font-mono);
+        }
+
+        .step-card h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--color-text-main);
+            margin-bottom: 7px;
+        }
+
+        .step-card p {
+            font-size: 13px;
+            color: var(--color-text-muted);
+            line-height: 1.6;
+        }
+
+        .step-card code {
+            background: var(--color-bg-subtle);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 14px;
+            margin-bottom: 52px;
+        }
+
+        .feature-card {
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 26px;
+            margin-bottom: 9px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--color-text-main);
+            margin-bottom: 5px;
+        }
+
+        .feature-card p {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            line-height: 1.5;
+        }
+
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 52px;
+        }
+
+        .faq-item {
+            background: var(--color-bg-base);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.2s;
+        }
+
+        .faq-item:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent);
+        }
+
+        .faq-question {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 17px 22px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text-main);
+            cursor: pointer;
+            user-select: none;
+            gap: 14px;
+        }
+
+        .faq-question:hover {
+            color: var(--accent);
+        }
+
+        .faq-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--color-bg-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: var(--color-text-muted);
+            transition: all 0.2s;
+            flex-shrink: 0;
+            font-weight: 700;
+        }
+
+        .faq-item.open .faq-icon {
+            background: var(--accent-light);
+            color: var(--accent);
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            display: none;
+            padding: 0 22px 17px;
+            font-size: 13px;
+            color: var(--gray-600);
+            line-height: 1.75;
+            border-top: 1px solid var(--color-border);
+            padding-top: 14px;
+        }
+
+        .faq-item.open .faq-answer {
+            display: block;
+        }
+
+        .faq-answer code {
+            background: var(--color-bg-subtle);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--color-text-main);
+        }
+
+        @media (max-width: 960px) {
+            .editor-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <!-- Theme Script -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+        .app-layout {
+            margin-top: var(--header-height);
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            
+
+            <div class="brand">
+                <a href="index.html" class="brand-link"
+                    style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        
+
+        
+
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>JSON ↔ <span style="color:var(--color-primary)">TypeScript</span> Converter</h1>
+                    <p class="subtitle">Convert JSON to TypeScript interfaces — or TypeScript interfaces back to JSON
+                        sample data.</p>
+                </div>
+            </div>
+
+            <div class="header-badges" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px;">
+                <span class="badge"
+                    style="background:var(--color-bg-subtle); border:1px solid var(--border); padding:4px 12px; border-radius:16px; font-size:0.8rem; font-weight:600; color:var(--color-text-muted);">⚡
+                    Instant</span>
+                <span class="badge"
+                    style="background:var(--color-bg-subtle); border:1px solid var(--border); padding:4px 12px; border-radius:16px; font-size:0.8rem; font-weight:600; color:var(--color-text-muted);">🔒
+                    100% Private</span>
+                <span class="badge"
+                    style="background:var(--color-bg-subtle); border:1px solid var(--border); padding:4px 12px; border-radius:16px; font-size:0.8rem; font-weight:600; color:var(--color-text-muted);">🔁
+                    Bidirectional</span>
+                <span class="badge"
+                    style="background:var(--color-bg-subtle); border:1px solid var(--border); padding:4px 12px; border-radius:16px; font-size:0.8rem; font-weight:600; color:var(--color-text-muted);">📋
+                    Copy & Download</span>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="tab-switcher-wrap">
+                <div class="tab-switcher">
+                    <button class="tab-btn json-to-ts active" onclick="switchTab('json-to-ts')">
+                        <span class="tab-icon">📄</span>
+                        JSON → TypeScript
+                        <span class="tab-arrow">▶</span>
+                    </button>
+                    <button class="tab-btn ts-to-json" onclick="switchTab('ts-to-json')">
+                        <span class="tab-icon">🔷</span>
+                        TypeScript → JSON
+                        <span class="tab-arrow">▶</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- JSON to TS Panel -->
+            <div class="tool-panel active" id="panel-json-to-ts">
+                <div class="controls-bar">
+                    <div class="controls-left">
+                        <button class="btn btn-primary" onclick="convertJSONtoTS()">⚡ Convert</button>
+                        <button class="btn btn-sample-json" onclick="loadSampleJSON()">📄 Sample JSON</button>
+                        <button class="btn btn-danger" onclick="clearJSONtoTS()">🗑 Clear</button>
+                        <div class="option-group">
+                            <label>Name</label>
+                            <input type="text" id="interfaceName" value="RootInterface" maxlength="50"
+                                placeholder="InterfaceName" title="Root interface name" />
+                        </div>
+                        <div class="option-group">
+                            <label>Optional&nbsp;<code>?</code></label>
+                            <input type="checkbox" id="optionalProps" title="Mark all properties as optional" />
+                        </div>
+                        <div class="option-group">
+                            <label>Readonly</label>
+                            <input type="checkbox" id="readonlyProps" title="Mark all properties as readonly" />
+                        </div>
+                        <div class="option-group">
+                            <label>Export</label>
+                            <input type="checkbox" id="exportInterface" checked title="Export interfaces" />
+                        </div>
+                    </div>
+                    <div class="controls-right">
+                        <div class="size-controls">
+                            <label>Height</label>
+                            <button class="size-btn" onclick="adjustHeight(-50)" title="Decrease height">−</button>
+                            <span class="size-value" id="heightValue">400px</span>
+                            <button class="size-btn" onclick="adjustHeight(50)" title="Increase height">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="message-box" id="j2tMessage"></div>
+
+                <div class="editor-grid" id="j2tGrid">
+                    <!-- JSON Input -->
+                    <div class="editor-panel">
+                        <div class="panel-header">
+                            <div class="panel-title"><span class="panel-dot dot-json"></span> JSON Input</div>
+                            <div class="panel-actions">
+                                <button class="panel-btn" onclick="pasteClipboard('jsonInput', 'j2tInLineNums')">📋
+                                    Paste</button>
+                                <button class="panel-btn" onclick="formatJSON()">✨ Format</button>
+                            </div>
+                        </div>
+                        <div class="editor-wrapper" id="j2tInWrapper">
+                            <div class="line-numbers" id="j2tInLineNums">
+                                <div class="line-numbers-inner" id="j2tInLineNumsInner"></div>
+                            </div>
+                            <div class="code-area" id="j2tInCodeArea">
+                                <textarea class="editor" id="jsonInput" spellcheck="false" autocomplete="off"
+                                    autocorrect="off" autocapitalize="off"
+                                    placeholder="Paste your JSON here...&#10;&#10;{&#10;  &quot;name&quot;: &quot;Alice&quot;,&#10;  &quot;age&quot;: 30&#10;}"
+                                    oninput="onJ2TInput()" onkeydown="handleTab(event)"></textarea>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-info">
+                                <span class="status-tag" id="j2tInLines">Lines: 0</span>
+                                <span class="status-tag" id="j2tInChars">Chars: 0</span>
+                            </div>
+                            <span>JSON</span>
+                        </div>
+                    </div>
+
+                    <!-- TS Output -->
+                    <div class="editor-panel ts-panel">
+                        <div class="panel-header">
+                            <div class="panel-title"><span class="panel-dot dot-ts"></span> TypeScript Output</div>
+                            <div class="panel-actions">
+                                <button class="panel-btn" id="j2tCopyBtn"
+                                    onclick="copyOutput('j2tOutputCode','j2tCopyBtn')">📋 Copy</button>
+                                <button class="panel-btn"
+                                    onclick="downloadOutput('j2tOutputCode','.ts','interfaceName')">⬇ Download
+                                    .ts</button>
+                            </div>
+                        </div>
+                        <div class="editor-wrapper" id="j2tOutWrapper">
+                            <div class="line-numbers" id="j2tOutLineNums">
+                                <div class="line-numbers-inner" id="j2tOutLineNumsInner"></div>
+                            </div>
+                            <div class="code-area" id="j2tOutCodeArea"
+                                onscroll="syncLineNumScroll(this,'j2tOutLineNums')">
+                                <pre
+                                    id="outputPre"><code id="j2tOutputCode" style="color:var(--gray-400);font-style:italic;">// TypeScript interfaces will appear here...</code></pre>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-info">
+                                <span class="status-tag" id="j2tOutLines">Lines: 0</span>
+                                <span class="status-tag" id="j2tOutInterfaces">Interfaces: 0</span>
+                            </div>
+                            <span>TypeScript</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TS to JSON Panel -->
+            <div class="tool-panel" id="panel-ts-to-json">
+                <div class="controls-bar">
+                    <div class="controls-left">
+                        <button class="btn btn-violet" onclick="convertTStoJSON()">⚡ Convert</button>
+                        <button class="btn btn-sample-ts" onclick="loadSampleTS()">🔷 Sample TS</button>
+                        <button class="btn btn-danger" onclick="clearTStoJSON()">🗑 Clear</button>
+                        <div class="option-group">
+                            <label>Array Size</label>
+                            <select id="arraySize">
+                                <option value="1">1 item</option>
+                                <option value="2" selected>2 items</option>
+                                <option value="3">3 items</option>
+                                <option value="5">5 items</option>
+                            </select>
+                        </div>
+                        <div class="option-group">
+                            <label>Format</label>
+                            <select id="jsonIndent">
+                                <option value="2" selected>2 spaces</option>
+                                <option value="4">4 spaces</option>
+                                <option value="tab">Tab</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="controls-right">
+                        <div class="size-controls">
+                            <label>Height</label>
+                            <button class="size-btn" onclick="adjustHeight(-50)" title="Decrease height">−</button>
+                            <span class="size-value" id="heightValue2">400px</span>
+                            <button class="size-btn" onclick="adjustHeight(50)" title="Increase height">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="message-box" id="ts2jMessage"></div>
+
+                <div class="editor-grid" id="ts2jGrid">
+                    <!-- TS Input -->
+                    <div class="editor-panel ts-panel">
+                        <div class="panel-header">
+                            <div class="panel-title"><span class="panel-dot dot-violet"></span> TypeScript Interface
+                                Input</div>
+                            <div class="panel-actions">
+                                <button class="panel-btn" onclick="pasteClipboard('tsInput', 'ts2jInLineNums')">📋
+                                    Paste</button>
+                            </div>
+                        </div>
+                        <div class="editor-wrapper" id="ts2jInWrapper">
+                            <div class="line-numbers" id="ts2jInLineNums">
+                                <div class="line-numbers-inner" id="ts2jInLineNumsInner"></div>
+                            </div>
+                            <div class="code-area" id="ts2jInCodeArea">
+                                <textarea class="editor" id="tsInput" spellcheck="false" autocomplete="off"
+                                    autocorrect="off" autocapitalize="off"
+                                    placeholder="Paste your TypeScript interface here...&#10;&#10;export interface User {&#10;  id: number;&#10;  name: string;&#10;}"
+                                    oninput="onTS2JInput()" onkeydown="handleTab(event)"></textarea>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-info">
+                                <span class="status-tag" id="ts2jInLines">Lines: 0</span>
+                                <span class="status-tag" id="ts2jInChars">Chars: 0</span>
+                            </div>
+                            <span>TypeScript</span>
+                        </div>
+                    </div>
+
+                    <!-- JSON Output -->
+                    <div class="editor-panel">
+                        <div class="panel-header">
+                            <div class="panel-title"><span class="panel-dot dot-output-json"></span> JSON Sample Output
+                            </div>
+                            <div class="panel-actions">
+                                <button class="panel-btn" id="ts2jCopyBtn"
+                                    onclick="copyOutput('ts2jOutputCode','ts2jCopyBtn')">📋 Copy</button>
+                                <button class="panel-btn" onclick="downloadOutput('ts2jOutputCode','.json','')">⬇
+                                    Download .json</button>
+                            </div>
+                        </div>
+                        <div class="editor-wrapper" id="ts2jOutWrapper">
+                            <div class="line-numbers" id="ts2jOutLineNums">
+                                <div class="line-numbers-inner" id="ts2jOutLineNumsInner"></div>
+                            </div>
+                            <div class="code-area" id="ts2jOutCodeArea"
+                                onscroll="syncLineNumScroll(this,'ts2jOutLineNums')">
+                                <pre
+                                    id="ts2jsonOutputPre"><code id="ts2jOutputCode" style="color:var(--gray-400);font-style:italic;">// JSON sample data will appear here...</code></pre>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-info">
+                                <span class="status-tag" id="ts2jOutLines">Lines: 0</span>
+                                <span class="status-tag" id="ts2jOutProps">Properties: 0</span>
+                            </div>
+                            <span>JSON</span>
+                        </div>
+                    </div>
+                </div>
+            </div><br>
+
+            <!-- How to Use -->
+            <section class="content-section" id="how-to-use">
+                <h2 class="section-title">📖 How to Use This Tool</h2>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <h3>Choose Direction</h3>
+                        <p>Use the tab switcher to select <strong>JSON → TypeScript</strong> or <strong>TypeScript →
+                                JSON</strong> conversion mode.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <h3>Paste Input</h3>
+                        <p>Paste your JSON or TypeScript interface into the left editor. Click <strong>Sample</strong>
+                            to load a quick example.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <h3>Configure Options</h3>
+                        <p>For JSON→TS: set the interface name, toggle <code>optional</code>, <code>readonly</code>, or
+                            <code>export</code>. For TS→JSON: pick array size and indent format.
+                        </p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">4</div>
+                        <h3>Click Convert</h3>
+                        <p>Hit ⚡ Convert to instantly generate your output with syntax highlighting in the right panel.
+                        </p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">5</div>
+                        <h3>Copy or Download</h3>
+                        <p>Use <strong>Copy</strong> to copy to clipboard, or <strong>Download</strong> to save as a
+                            <code>.ts</code> or <code>.json</code> file for your project.
+                        </p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">6</div>
+                        <h3>Resize Editors</h3>
+                        <p>Use the <strong>Height +/−</strong> buttons to resize both editor panels simultaneously to
+                            fit your workflow.</p>
+                    </div>
+                </div>
+
+                <h2 class="section-title">✨ Features</h2>
+                <div class="features-grid">
+                    <div class="feature-card"><span class="feature-icon">🔁</span>
+                        <h3>Bidirectional</h3>
+                        <p>Convert JSON↔TypeScript in both directions</p>
+                    </div>
+                    <div class="feature-card"><span class="feature-icon">🔢</span>
+                        <h3>Line Numbers</h3>
+                        <p>Synchronized vertical line numbers in both panels</p>
+                    </div>
+                    <div class="feature-card"><span class="feature-icon">🎨</span>
+                        <h3>Syntax Highlight</h3>
+                        <p>Color-coded TS and JSON output for readability</p>
+                    </div>
+                    <div class="feature-card"><span class="feature-icon">🔗</span>
+                        <h3>Nested Types</h3>
+                        <p>Automatically handles deeply nested objects &amp; arrays</p>
+                    </div>
+                    <div class="feature-card"><span class="feature-icon">❓</span>
+                        <h3>Optional Props</h3>
+                        <p>Toggle <code>?</code> optional modifier on all properties</p>
+                    </div>
+                    <div class="feature-card"><span class="feature-icon">🔒</span>
+                        <h3>Readonly Props</h3>
+                        <p>Add <code>readonly</code> to all interface properties</p>
+                    </div>
+                    <div class="feature-card"><span class="feature-icon">📏</span>
+                        <h3>Resizable Boxes</h3>
+                        <p>Increase or decrease both editor heights together</p>
+                    </div>
+                    <div class="feature-card"><span class="feature-icon">⬇</span>
+                        <h3>Download Files</h3>
+                        <p>Export results as <code>.ts</code> or <code>.json</code> instantly</p>
+                    </div>
+                    <div class="feature-card"><span class="feature-icon">🛡</span>
+                        <h3>100% Private</h3>
+                        <p>All processing happens in your browser — nothing sent to a server</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ -->
+            <section class="content-section" id="faq">
+                <h2 class="section-title">❓ Frequently Asked Questions</h2>
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">What is a TypeScript interface and why use
+                            it? <span class="faq-icon">+</span></div>
+                        <div class="faq-answer">A TypeScript interface defines the shape of an object — what properties
+                            it has and what types they are. Interfaces enforce type safety at compile time, making your
+                            code more reliable, self-documenting, and easier to refactor. They're widely used in React,
+                            Angular, Node.js, and any TypeScript project.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">Does this tool send my data to a server?
+                            <span class="faq-icon">+</span>
+                        </div>
+                        <div class="faq-answer">No. 100% of the processing happens in your browser using JavaScript.
+                            Your JSON and TypeScript code never leaves your device. This makes it safe for working with
+                            sensitive API responses, internal data models, or confidential business data.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">How does the TypeScript → JSON converter
+                            work? <span class="faq-icon">+</span></div>
+                        <div class="faq-answer">The tool parses your TypeScript interface definition, reads each
+                            property name and type, and generates a realistic JSON sample. Types like
+                            <code>string</code> get sample text values, <code>number</code> gets a sample integer,
+                            <code>boolean</code> gets <code>true</code>, and so on. Array types generate multiple sample
+                            items based on your chosen array size setting.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">Can it handle nested objects and arrays?
+                            <span class="faq-icon">+</span>
+                        </div>
+                        <div class="faq-answer">Yes! The JSON → TypeScript converter auto-detects nested objects and
+                            generates separate named interfaces for them. For example, an <code>address</code> object
+                            becomes an <code>Address</code> interface, and arrays of objects become typed as
+                            <code>Address[]</code>. The TypeScript → JSON converter also resolves referenced interfaces
+                            within the same input block.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">What does the "Optional" checkbox do? <span
+                                class="faq-icon">+</span></div>
+                        <div class="faq-answer">When enabled, all properties in the generated interface are marked with
+                            the optional modifier (<code>?</code>), meaning they don't need to be present on the object.
+                            For example, <code>name: string</code> becomes <code>name?: string</code>. This is useful
+                            when your API might return partial or incomplete data.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">What TypeScript interface syntax is
+                            supported for TS → JSON? <span class="faq-icon">+</span></div>
+                        <div class="faq-answer">The tool supports standard interface property syntax including
+                            <code>string</code>, <code>number</code>, <code>boolean</code>, <code>null</code>,
+                            <code>any</code>, array types like <code>string[]</code> or <code>Item[]</code>, and
+                            optional properties (<code>?</code>). It handles <code>export interface</code>, plain
+                            <code>interface</code>, and multi-interface input where one interface references another.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">Can I use the generated interfaces directly
+                            in my project? <span class="faq-icon">+</span></div>
+                        <div class="faq-answer">Absolutely. The generated TypeScript is valid syntax you can paste
+                            directly into any <code>.ts</code> or <code>.tsx</code> file, or download as a
+                            <code>.ts</code> file. It works with React, Angular, Vue, Node.js, and any TypeScript-based
+                            project. Similarly, the generated JSON sample is valid and can be used for testing, mocking
+                            APIs, or seeding data.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">How are nested interface names generated?
+                            <span class="faq-icon">+</span>
+                        </div>
+                        <div class="faq-answer">Nested interfaces are named using PascalCase derived from the JSON key.
+                            For example, a key named <code>userProfile</code> becomes an interface called
+                            <code>UserProfile</code>. Special characters and spaces are stripped and the result is
+                            converted to a valid TypeScript identifier.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">What if my JSON or TypeScript has errors?
+                            <span class="faq-icon">+</span>
+                        </div>
+                        <div class="faq-answer">If you paste invalid JSON, the tool will display a clear error message
+                            showing what went wrong. For minified JSON, click ✨ Format to beautify it first. For
+                            TypeScript, the parser is lenient and does its best to extract properties even if some lines
+                            have issues, but ensure your interface syntax is standard for best results.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                            <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                            <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                            <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                            <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                            <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                            <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                            <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                            <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                            <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                            <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                            <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                            <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                            <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script src="js/data.js"></script>
+
+    <script>
+
+        if (typeof toolsData !== 'undefined') {
+
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+
+            toolsData.length = 0;
+
+            toolsData.push(...converters);
+
+        }
+
+    </script>
+    <script src="js/script.js"></script>
+
+    <script>
+        /* ════════════════════════════════════════════════════════════════════
+           STATE
+        ═══════════════════════════════════════════════════════════════════════ */
+        let currentHeight = 400;
+        const MIN_H = 180, MAX_H = 1000;
+        let activeTab = 'json-to-ts';
+
+        /* ════════════════════════════════════════════════════════════════════
+           TAB SWITCHING
+        ═══════════════════════════════════════════════════════════════════════ */
+        function switchTab(tab) {
+            activeTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+            document.querySelector('.tab-btn.' + tab).classList.add('active');
+            document.getElementById('panel-' + tab).classList.add('active');
+            applyHeight();
+        }
+
+        /* ════════════════════════════════════════════════════════════════════
+           HEIGHT CONTROL (both tabs share same height)
+        ═══════════════════════════════════════════════════════════════════════ */
+        function adjustHeight(delta) {
+            currentHeight = Math.max(MIN_H, Math.min(MAX_H, currentHeight + delta));
+            applyHeight();
+        }
+
+        function applyHeight() {
+            const h = currentHeight + 'px';
+            // Update labels
+            const v1 = document.getElementById('heightValue');
+            const v2 = document.getElementById('heightValue2');
+            if (v1) v1.textContent = h;
+            if (v2) v2.textContent = h;
+
+            // Set WRAPPER heights (the flex-row container) — this is the single source of truth
+            ['j2tInWrapper', 'j2tOutWrapper', 'ts2jInWrapper', 'ts2jOutWrapper'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.height = h;
+            });
+            // Set CODE AREA heights explicitly so overflow/scrollbar appears correctly
+            ['j2tInCodeArea', 'j2tOutCodeArea', 'ts2jInCodeArea', 'ts2jOutCodeArea'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.height = h;
+            });
+            // Set GUTTER heights so overflow-y:scroll + scrollTop sync works
+            ['j2tInLineNums', 'j2tOutLineNums', 'ts2jInLineNums', 'ts2jOutLineNums'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.height = h;
+            });
+        }
+
+        /* ════════════════════════════════════════════════════════════════════
+           LINE NUMBERS
+        ═══════════════════════════════════════════════════════════════════════ */
+        function buildLineNums(container, count) {
+            let html = '';
+            for (let i = 1; i <= Math.max(count, 1); i++) html += `<span class="line-num">${i}</span>`;
+            container.innerHTML = html;
+        }
+
+        function syncLineNumbers(textareaId, innerContainerId) {
+            const ta = document.getElementById(textareaId);
+            const c = document.getElementById(innerContainerId);
+            if (!ta || !c) return;
+            buildLineNums(c, ta.value.split('\n').length);
+        }
+
+        function setOutputLineNums(innerId, text) {
+            const c = document.getElementById(innerId);
+            if (!c) return;
+            buildLineNums(c, text.split('\n').length);
+        }
+
+        // Called by textarea onscroll — syncs gutter to textarea scroll position
+        function syncScroll(textarea, lineNumId) {
+            const gutter = document.getElementById(lineNumId);
+            if (gutter) gutter.scrollTop = textarea.scrollTop;
+        }
+
+        // Called by output code-area div onscroll — syncs gutter to code-area scroll position
+        function syncLineNumScroll(codeArea, lineNumId) {
+            const gutter = document.getElementById(lineNumId);
+            if (gutter) gutter.scrollTop = codeArea.scrollTop;
+        }
+
+        /* ════════════════════════════════════════════════════════════════════
+           INPUT HANDLERS
+        ═══════════════════════════════════════════════════════════════════════ */
+        function onJ2TInput() {
+            const ta = document.getElementById('jsonInput');
+            if (!ta) return;
+            syncLineNumbers('jsonInput', 'j2tInLineNumsInner');
+            document.getElementById('j2tInLines').textContent = 'Lines: ' + ta.value.split('\n').length;
+            document.getElementById('j2tInChars').textContent = 'Chars: ' + ta.value.length;
+        }
+
+        function onTS2JInput() {
+            const ta = document.getElementById('tsInput');
+            if (!ta) return;
+            syncLineNumbers('tsInput', 'ts2jInLineNumsInner');
+            document.getElementById('ts2jInLines').textContent = 'Lines: ' + ta.value.split('\n').length;
+            document.getElementById('ts2jInChars').textContent = 'Chars: ' + ta.value.length;
+        }
+
+        function handleTab(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const ta = e.target;
+                const s = ta.selectionStart, end = ta.selectionEnd;
+                ta.value = ta.value.substring(0, s) + '  ' + ta.value.substring(end);
+                ta.selectionStart = ta.selectionEnd = s + 2;
+                ta.dispatchEvent(new Event('input'));
+            }
+        }
+
+        /* ════════════════════════════════════════════════════════════════════
+           JSON → TYPESCRIPT CONVERTER
+        ═══════════════════════════════════════════════════════════════════════ */
+        const generatedInterfaces = new Map();
+        let interfaceCount = 0;
+
+        function toPascalCase(str) {
+            return str.replace(/[^a-zA-Z0-9]/g, ' ').split(' ').filter(Boolean)
+                .map(w => w[0].toUpperCase() + w.slice(1)).join('');
+        }
+
+        function getJSType(value, key, optional, readonly_, exportKw) {
+            if (value === null) return 'null';
+            const t = typeof value;
+            if (t === 'string') return 'string';
+            if (t === 'number') return 'number';
+            if (t === 'boolean') return 'boolean';
+            if (Array.isArray(value)) {
+                if (!value.length) return 'any[]';
+                const first = value[0];
+                if (first === null) return 'null[]';
+                if (typeof first === 'object' && !Array.isArray(first)) {
+                    const n = toPascalCase(key) || 'Item';
+                    buildTSInterface(first, n, optional, readonly_, exportKw);
+                    return n + '[]';
+                }
+                const types = [...new Set(value.map(v => v === null ? 'null' : typeof v))];
+                return types.length === 1 ? types[0] + '[]' : 'any[]';
+            }
+            if (t === 'object') {
+                const n = toPascalCase(key) || 'Nested';
+                buildTSInterface(value, n, optional, readonly_, exportKw);
+                return n;
+            }
+            return 'any';
+        }
+
+        function buildTSInterface(obj, name, optional, readonly_, exportKw) {
+            if (generatedInterfaces.has(name)) return;
+            interfaceCount++;
+            const prefix = exportKw ? 'export ' : '';
+            const lines = [`${prefix}interface ${name} {`];
+            for (const [k, v] of Object.entries(obj)) {
+                const prop = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(k) ? k : `"${k}"`;
+                const opt = optional ? '?' : '';
+                const ro = readonly_ ? 'readonly ' : '';
+                lines.push(`  ${ro}${prop}${opt}: ${getJSType(v, k, optional, readonly_, exportKw)};`);
+            }
+            lines.push('}');
+            generatedInterfaces.set(name, lines.join('\n'));
+        }
+
+        function convertJSONtoTS() {
+            const input = document.getElementById('jsonInput').value.trim();
+            hideMsg('j2tMessage');
+            if (!input) { showMsg('j2tMessage', '❌ Please enter JSON to convert.', 'error'); return; }
+
+            let parsed;
+            try { parsed = JSON.parse(input); }
+            catch (e) { showMsg('j2tMessage', '❌ Invalid JSON: ' + e.message, 'error'); return; }
+
+            const rootName = document.getElementById('interfaceName').value.trim() || 'RootInterface';
+            const optional = document.getElementById('optionalProps').checked;
+            const readonly_ = document.getElementById('readonlyProps').checked;
+            const exportKw = document.getElementById('exportInterface').checked;
+
+            generatedInterfaces.clear(); interfaceCount = 0;
+
+            let obj = Array.isArray(parsed) ? (parsed[0] || {}) : parsed;
+            if (typeof obj !== 'object' || obj === null) {
+                showMsg('j2tMessage', '❌ Root value must be a JSON object or array of objects.', 'error'); return;
+            }
+
+            buildTSInterface(obj, rootName, optional, readonly_, exportKw);
+            const all = [...generatedInterfaces.values()].join('\n\n');
+
+            const el = document.getElementById('j2tOutputCode');
+            el.innerHTML = syntaxHighlightTS(all);
+            el.dataset.plain = all;
+
+            setOutputLineNums('j2tOutLineNumsInner', all);
+            document.getElementById('j2tOutLines').textContent = 'Lines: ' + all.split('\n').length;
+            document.getElementById('j2tOutInterfaces').textContent = 'Interfaces: ' + interfaceCount;
+            showMsg('j2tMessage', `✅ Converted! ${interfaceCount} interface(s) generated.`, 'success');
+        }
+
+        /* ════════════════════════════════════════════════════════════════════
+           TYPESCRIPT → JSON CONVERTER
+        ═══════════════════════════════════════════════════════════════════════ */
+        function parseInterfaces(code) {
+            // Remove comments simple style
+            code = code.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+            const interfaces = {};
+            const ifaceRegex = /(?:export\s+)?interface\s+(\w+)\s*\{([^}]*)\}/g;
+            let m;
+            while ((m = ifaceRegex.exec(code)) !== null) {
+                const name = m[1];
+                const body = m[2];
+                const props = {};
+                // Simplified regex for properties
+                const propRegex = /(?:readonly\s+)?(\w+)\s*\??\s*:\s*([^;]+);/g;
+                let pm;
+                while ((pm = propRegex.exec(body)) !== null) {
+                    props[pm[1]] = pm[2].trim();
+                }
+                interfaces[name] = props;
+            }
+            return interfaces;
+        }
+
+        function sampleValue(typeStr, interfaces, arrayCount, depth) {
+            if (depth > 5) return null;
+            typeStr = typeStr.trim();
+
+            // Array type: X[]
+            const arrMatch = typeStr.match(/^(.+)\[\]$/);
+            if (arrMatch) {
+                const inner = arrMatch[1].trim();
+                return Array.from({ length: arrayCount }, (_, i) => sampleValue(inner, interfaces, 1, depth + 1));
+            }
+            // Union / nullable e.g. string | null
+            if (typeStr.includes('|')) {
+                const parts = typeStr.split('|').map(s => s.trim()).filter(s => s !== 'undefined');
+                return sampleValue(parts[0], interfaces, arrayCount, depth + 1);
+            }
+
+            switch (typeStr) {
+                case 'string': return 'sample_string';
+                case 'number': case 'int': case 'integer': return depth === 0 ? 1 : depth + 1;
+                case 'boolean': return true;
+                case 'null': return null;
+                case 'any': case 'unknown': return 'any_value';
+                case 'Date': return new Date().toISOString();
+                case 'object': return {};
+                default:
+                    // Referenced interface?
+                    if (interfaces[typeStr]) {
+                        return buildJSONSample(interfaces[typeStr], interfaces, arrayCount, depth + 1);
+                    }
+                    return typeStr.toLowerCase().includes('id') ? 1 : 'sample_' + typeStr.toLowerCase();
+            }
+        }
+
+        function buildJSONSample(props, interfaces, arrayCount, depth) {
+            const obj = {};
+            for (const [key, typeStr] of Object.entries(props)) {
+                let val = sampleValue(typeStr, interfaces, arrayCount, depth);
+                if (typeof val === 'string' && !val.startsWith('{') && depth <= 1) {
+                    // keep as is
+                }
+                obj[key] = val;
+            }
+            return obj;
+        }
+
+        function convertTStoJSON() {
+            const input = document.getElementById('tsInput').value.trim();
+            hideMsg('ts2jMessage');
+            if (!input) { showMsg('ts2jMessage', '❌ Please enter a TypeScript interface.', 'error'); return; }
+
+            const interfaces = parseInterfaces(input);
+            const names = Object.keys(interfaces);
+            if (!names.length) { showMsg('ts2jMessage', '❌ No valid interface found. Make sure your syntax is: interface Name { prop: type; }', 'error'); return; }
+
+            const arrayCount = parseInt(document.getElementById('arraySize').value) || 2;
+            const indentVal = document.getElementById('jsonIndent').value;
+            const indent = indentVal === 'tab' ? '\t' : parseInt(indentVal);
+
+            let result;
+            if (names.length === 1) {
+                const samples = Array.from({ length: arrayCount }, (_, i) => {
+                    const s = buildJSONSample(interfaces[names[0]], interfaces, 1, 0);
+                    tweakSample(s, i);
+                    return s;
+                });
+                result = arrayCount === 1 ? samples[0] : samples;
+            } else {
+                const root = {};
+                names.forEach(n => {
+                    const s = buildJSONSample(interfaces[n], interfaces, 1, 0);
+                    root[n.charAt(0).toLowerCase() + n.slice(1)] = s;
+                });
+                result = root;
+            }
+
+            const json = JSON.stringify(result, null, indent);
+            const el = document.getElementById('ts2jOutputCode');
+            el.innerHTML = syntaxHighlightJSON(json);
+            el.dataset.plain = json;
+
+            const propCount = names.reduce((a, n) => a + Object.keys(interfaces[n]).length, 0);
+            setOutputLineNums('ts2jOutLineNumsInner', json);
+            document.getElementById('ts2jOutLines').textContent = 'Lines: ' + json.split('\n').length;
+            document.getElementById('ts2jOutProps').textContent = 'Properties: ' + propCount;
+            showMsg('ts2jMessage', `✅ JSON sample generated from ${names.length} interface(s).`, 'success');
+        }
+
+        function tweakSample(obj, idx) {
+            for (const k in obj) {
+                if (typeof obj[k] === 'string') obj[k] = obj[k] + (idx > 0 ? '_' + (idx + 1) : '');
+                else if (typeof obj[k] === 'number') obj[k] = obj[k] + idx;
+                else if (Array.isArray(obj[k])) obj[k].forEach((item, i) => typeof item === 'object' && item && tweakSample(item, i));
+                else if (typeof obj[k] === 'object' && obj[k]) tweakSample(obj[k], idx);
+            }
+        }
+
+        /* ════════════════════════════════════════════════════════════════════
+           SYNTAX HIGHLIGHTING
+        ═══════════════════════════════════════════════════════════════════════ */
+        function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+        function syntaxHighlightTS(code) {
+            code = esc(code);
+            code = code.replace(/\b(export|interface|readonly|type)\b/g, '<span class="ts-keyword">$1</span>');
+            code = code.replace(/\b(string|number|boolean|null|any|void|never|unknown|Date|object)\b/g, '<span class="ts-type">$1</span>');
+            code = code.replace(/(?<=interface\s)([A-Z][a-zA-Z0-9]*)/g, '<span class="ts-interface-name">$1</span>');
+            code = code.replace(/(\?:)/g, '<span class="ts-optional">?:</span>');
+            code = code.replace(/^(\{|\})\s*$/gm, '<span class="ts-brace">$1</span>');
+            return code;
+        }
+
+        function syntaxHighlightJSON(json) {
+            json = esc(json);
+            json = json.replace(/"([^"]+)"(?=\s*:)/g, '<span class="json-key">"$1"</span>');
+            json = json.replace(/:\s*"([^"]*)"/g, (m, v) => m.replace(`"${v}"`, `<span class="json-string">"${v}"</span>`));
+            json = json.replace(/:\s*(-?\d+\.?\d*)/g, (m, v) => m.replace(v, `<span class="json-number">${v}</span>`));
+            json = json.replace(/:\s*(true|false)\b/g, (m, v) => m.replace(v, `<span class="json-bool">${v}</span>`));
+            json = json.replace(/:\s*(null)\b/g, (m, v) => m.replace(v, `<span class="json-null">${v}</span>`));
+            return json;
+        }
+
+        /* ════════════════════════════════════════════════════════════════════
+           SAMPLE LOADERS
+        ═══════════════════════════════════════════════════════════════════════ */
+        function loadSampleJSON() {
+            const sample = {
+                id: 1, name: "Jane Doe", email: "jane@example.com", age: 28,
+                isActive: true, score: 98.5,
+                tags: ["developer", "typescript"],
+                address: { street: "123 Main St", city: "San Francisco", zipCode: "94105", country: "USA" },
+                orders: [{ orderId: "ORD-001", total: 149.99, status: "shipped", items: [{ productId: "P123", quantity: 2 }] }],
+                metadata: null
+            };
+            document.getElementById('jsonInput').value = JSON.stringify(sample, null, 2);
+            onJ2TInput();
+            convertJSONtoTS();
+        }
+
+        function loadSampleTS() {
+            const sample =
+                `export interface User {
+          id: number;
+          name: string;
+          email: string;
+          age: number;
+          isActive: boolean;
+          role: string;
+          score: number;
+          tags: string[];
+          address: Address;
+          createdAt: Date;
+          metadata: null;
+        }
+
+        export interface Address {
+          street: string;
+          city: string;
+          zipCode: string;
+          country: string;
+        }`;
+            document.getElementById('tsInput').value = sample;
+            onTS2JInput();
+            convertTStoJSON();
+        }
+
+        function formatJSON() {
+            const ta = document.getElementById('jsonInput');
+            try {
+                ta.value = JSON.stringify(JSON.parse(ta.value.trim()), null, 2);
+                onJ2TInput();
+                showMsg('j2tMessage', '✅ JSON formatted.', 'success');
+            } catch (e) {
+                showMsg('j2tMessage', '❌ Cannot format: ' + e.message, 'error');
+            }
+        }
+
+        function clearJSONtoTS() {
+            document.getElementById('jsonInput').value = '';
+            document.getElementById('j2tOutputCode').innerHTML = '<span style="color:var(--gray-400);font-style:italic;">// TypeScript interfaces will appear here...</span>';
+            document.getElementById('j2tOutputCode').dataset.plain = '';
+            onJ2TInput();
+            setOutputLineNums('j2tOutLineNumsInner', '');
+            document.getElementById('j2tOutLines').textContent = 'Lines: 0';
+            document.getElementById('j2tOutInterfaces').textContent = 'Interfaces: 0';
+            hideMsg('j2tMessage');
+        }
+
+        function clearTStoJSON() {
+            document.getElementById('tsInput').value = '';
+            document.getElementById('ts2jOutputCode').innerHTML = '<span style="color:var(--gray-400);font-style:italic;">// JSON sample data will appear here...</span>';
+            document.getElementById('ts2jOutputCode').dataset.plain = '';
+            onTS2JInput();
+            setOutputLineNums('ts2jOutLineNumsInner', '');
+            document.getElementById('ts2jOutLines').textContent = 'Lines: 0';
+            document.getElementById('ts2jOutProps').textContent = 'Properties: 0';
+            hideMsg('ts2jMessage');
+        }
+
+        /* ════════════════════════════════════════════════════════════════════
+           CLIPBOARD / DOWNLOAD
+        ═══════════════════════════════════════════════════════════════════════ */
+        async function pasteClipboard(textareaId, lineNumId) {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById(textareaId).value = text;
+                if (textareaId === 'jsonInput') onJ2TInput();
+                else onTS2JInput();
+            } catch (e) {
+                const msgId = textareaId === 'jsonInput' ? 'j2tMessage' : 'ts2jMessage';
+                showMsg(msgId, '❌ Clipboard access denied. Paste manually (Ctrl+V).', 'error');
+            }
+        }
+
+        async function copyOutput(codeId, btnId) {
+            const plain = document.getElementById(codeId).dataset.plain || '';
+            const msgId = codeId.startsWith('j2t') ? 'j2tMessage' : 'ts2jMessage';
+            if (!plain) { showMsg(msgId, '❌ Nothing to copy. Convert first.', 'error'); return; }
+            try {
+                await navigator.clipboard.writeText(plain);
+                const btn = document.getElementById(btnId);
+                const orig = btn.textContent;
+                btn.textContent = '✅ Copied!'; btn.classList.add('copy-success');
+                setTimeout(() => { btn.textContent = orig; btn.classList.remove('copy-success'); }, 2000);
+            } catch (e) {
+                showMsg(msgId, '❌ Copy failed. Select text manually.', 'error');
+            }
+        }
+
+        function downloadOutput(codeId, ext, nameInputId) {
+            const plain = document.getElementById(codeId).dataset.plain || '';
+            const msgId = codeId.startsWith('j2t') ? 'j2tMessage' : 'ts2jMessage';
+            if (!plain) { showMsg(msgId, '❌ Nothing to download. Convert first.', 'error'); return; }
+            const baseName = nameInputId
+                ? (document.getElementById(nameInputId)?.value?.trim() || 'output').toLowerCase().replace(/\s+/g, '-')
+                : 'output';
+            const mimeType = ext === '.json' ? 'application/json' : 'text/typescript';
+            const blob = new Blob([plain], { type: mimeType });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = baseName + ext;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        /* ════════════════════════════════════════════════════════════════════
+           MESSAGES
+        ═══════════════════════════════════════════════════════════════════════ */
+        function showMsg(id, text, type) {
+            const box = document.getElementById(id);
+            box.textContent = text;
+            box.className = 'message-box ' + type;
+            box.style.display = 'flex';
+            if (type === 'success') setTimeout(() => hideMsg(id), 3000);
+        }
+
+        function hideMsg(id) {
+            const box = document.getElementById(id);
+            if (box) { box.style.display = 'none'; box.className = 'message-box'; }
+        }
+
+        /* ════════════════════════════════════════════════════════════════════
+           FAQ
+        ═══════════════════════════════════════════════════════════════════════ */
+        function toggleFaq(el) {
+            const item = el.closest('.faq-item');
+            const open = item.classList.contains('open');
+            document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+            if (!open) item.classList.add('open');
+        }
+
+        /* ════════════════════════════════════════════════════════════════════
+           INIT
+        ═══════════════════════════════════════════════════════════════════════ */
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('mode') === 'ts-to-json') {
+                switchTab('ts-to-json');
+            }
+
+            applyHeight();
+            onJ2TInput();
+            onTS2JInput();
+
+            // Wire textarea scroll → gutter sync
+            const scrollMap = {
+                'jsonInput': 'j2tInLineNums',
+                'tsInput': 'ts2jInLineNums'
+            };
+            Object.entries(scrollMap).forEach(([taId, gutId]) => {
+                const ta = document.getElementById(taId);
+                if (ta) ta.addEventListener('scroll', () => syncScroll(ta, gutId));
+            });
+        });
+    </script>
+</body>
+
+</html>

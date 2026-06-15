@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Free online XML to CSV and CSV to XML converter. Instant, accurate, browser-based data conversion with table preview, syntax highlighting, and file upload.">
+    <meta name="keywords"
+        content="XML to CSV, CSV to XML, converter, data conversion, online tool, free converter, xml parser, csv parser">
+    <meta name="author" content="DevToolsHub">
+    <meta property="og:title" content="XML ⇄ CSV Converter - Free Online Tool">
+    <meta property="og:description"
+        content="Convert between XML and CSV formats instantly with our free online tool. Simple, fast, and user-friendly.">
+    <meta property="og:type" content="website">
+    <title>XML ⇄ CSV Converter - Free Online Tool | Convert XML to CSV and CSV to XML</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code&display=swap"
+        rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* Tool Specific Styles - Adapted from User's CSS to match Site Theme */
+        .converter-section {
+            background: var(--color-bg-surface);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 40px;
+            border: 2px solid var(--border);
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-size: .8rem;
+            font-weight: 600;
+            color: var(--color-text-muted);
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .mode-group {
+            display: flex;
+            background: var(--color-bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 3px;
+            gap: 3px;
+        }
+
+        .mode-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: .88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            color: var(--color-text-muted);
+            background: transparent;
+        }
+
+        .mode-btn.active {
+            background: var(--color-primary);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .divider-v {
+            width: 1px;
+            height: 30px;
+            background: var(--border);
+        }
+
+        .tlabel {
+            font-size: .85rem;
+            color: var(--color-text-muted);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        select.tsel {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: .85rem;
+            background: var(--color-bg-base);
+            color: var(--color-text-main);
+            cursor: pointer;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        select.tsel:focus {
+            border-color: var(--color-primary);
+        }
+
+        .upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border: 1.5px dashed var(--color-primary);
+            border-radius: 6px;
+            background: transparent;
+            color: var(--color-primary);
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+
+        .upload-btn:hover {
+            background: var(--color-bg-hover);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .private-tag {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: .78rem;
+            color: var(--color-text-muted);
+        }
+
+        .green-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--color-success);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .chip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: .78rem;
+            color: var(--color-text-muted);
+        }
+
+        .chip b {
+            color: var(--color-text-main);
+        }
+
+        /* Converter Grid */
+        .conv-grid {
+            display: grid;
+            grid-template-columns: 1fr 56px 1fr;
+            align-items: start;
+            margin-bottom: 22px;
+            gap: 16px;
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 8px 8px 0 0;
+            border-bottom: none;
+        }
+
+        .ptitle {
+            font-weight: 600;
+            font-size: .9rem;
+            color: var(--color-text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+        }
+
+        .dot-blue {
+            background: var(--color-primary);
+        }
+
+        .dot-green {
+            background: var(--color-success);
+        }
+
+        .pactions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .sz-val {
+            font-size: .75rem;
+            color: var(--color-text-muted);
+            min-width: 38px;
+            text-align: center;
+        }
+
+        .ibtn {
+            width: 28px;
+            height: 28px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--color-bg-base);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .9rem;
+            transition: all .18s;
+            color: var(--color-text-muted);
+        }
+
+        .ibtn:hover {
+            background: var(--color-bg-hover);
+            color: var(--color-text-main);
+            border-color: var(--color-border);
+        }
+
+        /* Editor */
+        .editor-wrap {
+            display: flex;
+            border: 1px solid var(--border);
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+            background: var(--color-bg-base);
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .editor-wrap:focus-within {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), .1);
+        }
+
+        .ln {
+            background: var(--color-bg-subtle);
+            color: var(--color-text-muted);
+            padding: 12px 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            border-right: 1px solid var(--border);
+            min-width: 44px;
+            overflow: hidden;
+            user-select: none;
+            flex-shrink: 0;
+            text-align: right;
+            white-space: pre;
+        }
+
+        .ta {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            outline: none;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            resize: none;
+            background: transparent;
+            color: var(--color-text-main);
+            min-height: 340px;
+            overflow-y: auto;
+            white-space: pre;
+        }
+
+        .ta::placeholder {
+            color: var(--color-text-muted);
+            opacity: 0.7;
+        }
+
+        /* Arrow Column */
+        .arrow-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding-top: 42px;
+            gap: 8px;
+        }
+
+        .cvt-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: all .22s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .cvt-btn:hover {
+            transform: scale(1.1);
+            background: var(--color-primary-dark);
+            box-shadow: var(--shadow-md);
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinning {
+            animation: spin .6s linear;
+        }
+
+        /* Action Row */
+        .actions-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 22px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            border: none;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: var(--color-bg-surface);
+            color: var(--color-primary);
+            border: 1.5px solid var(--color-primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--color-bg-hover);
+        }
+
+        .btn-ghost {
+            background: var(--color-bg-subtle);
+            color: var(--color-text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--color-bg-hover);
+            color: var(--color-text-main);
+        }
+
+        /* Preview Table */
+        .preview-section {
+            background: var(--color-bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 22px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: none;
+        }
+
+        .preview-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: var(--color-bg-subtle);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .preview-head h3 {
+            font-size: .9rem;
+            font-weight: 600;
+            color: var(--color-text-main);
+            margin: 0;
+        }
+
+        .preview-scroll {
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        /* Apply site table styles if possible, but user provided specific styles */
+        .ptable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .85rem;
+        }
+
+        .ptable th {
+            background: var(--color-bg-subtle);
+            color: var(--color-text-main);
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+        }
+
+        .ptable td {
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--color-text-main);
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .ptable tr:hover td {
+            background: var(--color-bg-hover);
+        }
+
+        .preview-foot {
+            font-size: .8rem;
+            color: var(--color-text-muted);
+            padding: 8px 16px;
+            background: var(--color-bg-subtle);
+            border-top: 1px solid var(--border);
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 26px;
+            right: 26px;
+            z-index: 9999;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: .9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-md);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all .3s ease;
+            pointer-events: none;
+            background: var(--color-bg-surface);
+            color: var(--color-text-main);
+            border: 1px solid var(--border);
+        }
+
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        #toast.success {
+            background: var(--color-success);
+            color: #fff;
+            border-color: var(--color-success);
+        }
+
+        #toast.error {
+            background: var(--color-danger);
+            color: #fff;
+            border-color: var(--color-danger);
+        }
+
+        /* Styles for Info & FAQ Section (matching layout) */
+        .content-section {
+            background: var(--color-bg-surface);
+            border: 2px solid var(--border);
+            border-radius: var(--border-radius-md);
+            padding: 32px;
+            margin-bottom: 32px;
+            margin-right: 300px;
+            /* Sidebar offset equivalent */
+            box-shadow: var(--shadow-sm);
+        }
+
+        @media (max-width: 1200px) {
+            .content-section {
+                margin-right: 0;
+            }
+        }
+
+        .content-section h2,
+        .content-section h3 {
+            color: var(--color-text-main);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 16px;
+        }
+
+        .step-card {
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .snum {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            background: var(--color-primary);
+            color: #fff;
+            font-weight: 700;
+            font-size: .85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-card h4 {
+            font-size: .9rem;
+            font-weight: 700;
+            margin: 0 0 4px;
+            color: var(--color-text-main);
+        }
+
+        .step-card p {
+            font-size: .85rem;
+            color: var(--color-text-muted);
+            margin: 0;
+        }
+
+        /* FAQ overrides */
+        .faq-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            background: var(--color-bg-subtle);
+            transition: border-color 0.3s;
+        }
+
+        .faq-item:hover {
+            border-color: var(--color-primary);
+        }
+
+        .faq-q {
+            padding: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--color-text-main);
+        }
+
+        .faq-icon {
+            color: var(--color-text-muted);
+            font-size: 1.2rem;
+            border: none;
+            background: transparent;
+            width: auto;
+            height: auto;
+        }
+
+        .faq-a {
+            padding: 0 16px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            color: var(--color-text-muted);
+        }
+
+        .faq-item.open .faq-a {
+            padding: 16px;
+            max-height: 500px;
+            /* arbitrary large */
+            border-top: 1px solid var(--border);
+        }
+
+        .faq-item.open .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        @media (max-width: 860px) {
+            .conv-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .arrow-col {
+                flex-direction: row;
+                justify-content: center;
+                padding-top: 0;
+            }
+        }
+    </style>
+
+    <!-- Theme Script -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+        .app-layout {
+            margin-top: var(--header-height);
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            
+
+            <div class="brand">
+                <a href="index.html" class="brand-link"
+                    style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        
+
+        
+
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>🔄 XML ⇄ CSV Converter</h1>
+                    <p class="subtitle">Convert between XML and CSV formats instantly — accurate, fast, and 100%
+                        browser-based</p>
+                </div>
+            </div>
+
+            <div class="converter-section">
+                <!-- Header Badges -->
+                <div class="header-badges">
+                    <span class="badge">⚡ Instant</span>
+                    <span class="badge">🔒 100% Private</span>
+                    <span class="badge">📂 File Upload</span>
+                    <span class="badge">👁 Table Preview</span>
+                    <span class="badge">🔢 Nested XML</span>
+                    <span class="badge">✅ Free Forever</span>
+                </div>
+
+                <!-- TOOLBAR -->
+                <div class="toolbar">
+                    <div class="mode-group">
+                        <button class="mode-btn active" id="xmlToCsvBtn" onclick="setMode('xml-to-csv')">XML →
+                            CSV</button>
+                        <button class="mode-btn" id="csvToXmlBtn" onclick="setMode('csv-to-xml')">CSV → XML</button>
+                    </div>
+                    <div class="divider-v"></div>
+                    <span class="tlabel">Delimiter:</span>
+                    <select class="tsel" id="delimSel">
+                        <option value=",">Comma ( , )</option>
+                        <option value=";">Semicolon ( ; )</option>
+                        <option value="&#9;">Tab ( ⇥ )</option>
+                        <option value="|">Pipe ( | )</option>
+                    </select>
+                    <div class="divider-v"></div>
+                    <span class="tlabel">Record tag:</span>
+                    <select class="tsel" id="recordTagSel">
+                        <option value="record">record</option>
+                        <option value="item">item</option>
+                        <option value="row">row</option>
+                        <option value="entry">entry</option>
+                    </select>
+                    <button class="upload-btn" onclick="document.getElementById('fileInput').click()">📂 Upload
+                        File</button>
+                    <input type="file" id="fileInput" accept=".xml,.csv,.txt">
+                    <div class="private-tag">
+                        <div class="green-dot"></div><span>Client-side only</span>
+                    </div>
+                </div>
+
+                <!-- STATS BAR -->
+                <div class="stats-bar">
+                    <div class="chip"><b id="statIL">0</b>&nbsp;input lines</div>
+                    <div class="chip"><b id="statIC">0</b>&nbsp;chars</div>
+                    <div class="chip" id="chipOL" style="display:none"><b id="statOL">0</b>&nbsp;output lines</div>
+                    <div class="chip" id="chipRec" style="display:none"><b id="statRec">0</b>&nbsp;records</div>
+                    <div class="chip" id="chipFld" style="display:none"><b id="statFld">0</b>&nbsp;fields</div>
+                </div>
+
+                <!-- CONVERTER GRID -->
+                <div class="conv-grid">
+
+                    <!-- INPUT -->
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div class="ptitle"><span class="dot dot-blue"></span><span id="inputTitle">Input XML</span>
+                            </div>
+                            <div class="pactions">
+                                <span class="sz-val" id="szVal">340px</span>
+                                <button class="ibtn" title="Taller" onclick="resizeBoxes('increase')">▲</button>
+                                <button class="ibtn" title="Shorter" onclick="resizeBoxes('decrease')">▼</button>
+                                <button class="ibtn" style="color:var(--color-danger)" title="Clear input"
+                                    onclick="clearInput()">✕</button>
+                            </div>
+                        </div>
+                        <div class="editor-wrap">
+                            <div class="ln" id="inputLN">1</div>
+                            <textarea class="ta" id="inputTA" spellcheck="false"
+                                placeholder="Paste your XML here, or click 'Load Sample'…" oninput="onInput()"
+                                onscroll="syncLN('input')"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- ARROW -->
+                    <div class="arrow-col">
+                        <button class="cvt-btn" id="cvtBtn" onclick="convert()" title="Convert">
+                            ⇄
+                        </button>
+                    </div>
+
+                    <!-- OUTPUT -->
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div class="ptitle"><span class="dot dot-green"></span><span id="outputTitle">Output
+                                    CSV</span></div>
+                            <div class="pactions">
+                                <button class="ibtn" title="Copy output" onclick="copyOutput()">📋</button>
+                                <button class="ibtn" title="Download" onclick="downloadOutput()">⬇️</button>
+                            </div>
+                        </div>
+                        <div class="editor-wrap">
+                            <div class="ln" id="outputLN">1</div>
+                            <textarea class="ta" id="outputTA" spellcheck="false" readonly
+                                placeholder="Converted output will appear here…" onscroll="syncLN('output')"></textarea>
+                        </div>
+                    </div>
+
+                </div><!-- /conv-grid -->
+
+                <!-- ACTIONS -->
+                <div class="actions-row">
+                    <button class="btn btn-primary" onclick="convert()">🔄 Convert Now</button>
+                    <button class="btn btn-outline" onclick="copyOutput()">📋 Copy Output</button>
+                    <button class="btn btn-outline" onclick="downloadOutput()">⬇️ Download File</button>
+                    <button class="btn btn-ghost" onclick="loadSample()">📄 Load Sample</button>
+                    <button class="btn btn-ghost" onclick="clearAll()">🗑️ Clear All</button>
+                </div>
+
+                <!-- TABLE PREVIEW -->
+                <div class="preview-section" id="previewSection">
+                    <div class="preview-head">
+                        <h3>📊 Data Preview</h3>
+                        <button class="ibtn" onclick="document.getElementById('previewSection').style.display='none'"
+                            title="Close">✕</button>
+                    </div>
+                    <div class="preview-scroll">
+                        <table class="ptable" id="previewTable"></table>
+                    </div>
+                    <div class="preview-foot" id="previewFoot"></div>
+                </div>
+            </div>
+
+            <!-- HOW TO USE -->
+            <div class="content-section">
+                <h2>📖 How to Use This Tool</h2>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="snum">1</div>
+                        <div>
+                            <h4>Choose Mode</h4>
+                            <p>Pick <em>XML → CSV</em> or <em>CSV → XML</em> from the toggle buttons at the top.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="snum">2</div>
+                        <div>
+                            <h4>Add Your Data</h4>
+                            <p>Paste content into the input box, or click <strong>Upload File</strong> to load a local
+                                file.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="snum">3</div>
+                        <div>
+                            <h4>Set Options</h4>
+                            <p>Choose your delimiter (comma, semicolon, tab, pipe) and the XML record tag name.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="snum">4</div>
+                        <div>
+                            <h4>Convert</h4>
+                            <p>Click the ⇄ button in the middle or <strong>Convert Now</strong> below the editors.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="snum">5</div>
+                        <div>
+                            <h4>Preview</h4>
+                            <p>A table preview appears below — verify rows and columns before exporting.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="snum">6</div>
+                        <div>
+                            <h4>Export</h4>
+                            <p>Click <strong>Copy Output</strong> or <strong>Download File</strong> to save your result.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="content-section">
+                <h2>❓ Frequently Asked Questions</h2>
+                <div class="faq-item">
+                    <div class="faq-q" onclick="toggleFaq(this)">What is XML and when should I convert it to CSV?
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-a">
+                        <p>XML (Extensible Markup Language) is a hierarchical data format. Convert it to CSV when you
+                            need to
+                            open data in Excel or Google Sheets, run analytics, or feed it into a database that expects
+                            flat
+                            tabular data.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q" onclick="toggleFaq(this)">What is CSV and when should I convert it to XML?
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-a">
+                        <p>CSV (Comma-Separated Values) is a simple flat-table format. Convert to XML when integrating
+                            with
+                            APIs, legacy software, or systems that require structured hierarchical data.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q" onclick="toggleFaq(this)">Is my data safe? Does it get uploaded anywhere?<span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-a">
+                        <p>100% safe. All conversion happens entirely inside your browser using JavaScript. No data is
+                            ever sent
+                            to any server, stored, or logged. The tool works fully offline after the page loads.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q" onclick="toggleFaq(this)">Which delimiters are supported for CSV?<span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-a">
+                        <p>Comma, Semicolon, Tab, and Pipe are all supported. This is useful for European locale files
+                            (semicolons), TSV files used by databases, or any custom-delimited format.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q" onclick="toggleFaq(this)">What happens with nested XML elements?<span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-a">
+                        <p>Nested child elements are flattened into dot-notation column headers (e.g.,
+                            <code>address.city</code>).
+                            XML attributes are prefixed with <code>@</code>. All data is accurately captured in the flat
+                            CSV
+                            structure.
+                        </p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q" onclick="toggleFaq(this)">Can I use this tool on mobile or tablet?<span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-a">
+                        <p>Yes! The interface is fully responsive. On small screens the input and output panels stack
+                            vertically
+                            for easy reading. All features including file upload and download work on mobile.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-q" onclick="toggleFaq(this)">How large a file can this tool handle?<span
+                            class="faq-icon">+</span></div>
+                    <div class="faq-a">
+                        <p>Modern computers handle files up to 5–10 MB smoothly. For very large files we recommend a
+                            dedicated
+                            CLI tool, since all processing runs in the browser on your device's memory.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                            <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                            <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                            <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                            <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                            <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                            <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                            <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                            <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                            <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                            <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                            <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                            <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                            <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script>
+        if (typeof toolsData !== 'undefined') {
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+            toolsData.length = 0;
+            toolsData.push(...converters);
+        }
+    </script>
+    <script src="js/script.js"></script>
+
+    <script>
+        /* ─────────────────────────────────────────────
+           STATE
+        ───────────────────────────────────────────── */
+        let mode = 'xml-to-csv';
+        let boxH = 340;
+        const MIN_H = 160, MAX_H = 900, STEP = 60;
+
+        /* ─────────────────────────────────────────────
+           MODE TOGGLE
+        ───────────────────────────────────────────── */
+        function setMode(m) {
+            mode = m;
+            document.getElementById('xmlToCsvBtn').classList.toggle('active', m === 'xml-to-csv');
+            document.getElementById('csvToXmlBtn').classList.toggle('active', m === 'csv-to-xml');
+            document.getElementById('inputTitle').textContent = m === 'xml-to-csv' ? 'Input XML' : 'Input CSV';
+            document.getElementById('outputTitle').textContent = m === 'xml-to-csv' ? 'Output CSV' : 'Output XML';
+            document.getElementById('inputTA').placeholder = m === 'xml-to-csv'
+                ? 'Paste your XML here, or click "Load Sample"…'
+                : 'Paste your CSV here, or click "Load Sample"…';
+            clearAll();
+        }
+
+        /* ─────────────────────────────────────────────
+           RESIZE BOXES (both simultaneously)
+        ───────────────────────────────────────────── */
+        function resizeBoxes(dir) {
+            if (dir === 'increase' && boxH < MAX_H) boxH += STEP;
+            if (dir === 'decrease' && boxH > MIN_H) boxH -= STEP;
+            ['inputTA', 'outputTA', 'inputLN', 'outputLN'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.style.minHeight = boxH + 'px';
+                    el.style.height = boxH + 'px';
+                }
+            });
+            document.getElementById('szVal').textContent = boxH + 'px';
+        }
+
+        /* ─────────────────────────────────────────────
+           LINE NUMBERS
+        ───────────────────────────────────────────── */
+        function updateLN(area) {
+            const ta = document.getElementById(area === 'input' ? 'inputTA' : 'outputTA');
+            const ln = document.getElementById(area === 'input' ? 'inputLN' : 'outputLN');
+            const n = (ta.value.match(/\n/g) || []).length + 1;
+            ln.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
+        }
+        function syncLN(area) {
+            const ta = document.getElementById(area === 'input' ? 'inputTA' : 'outputTA');
+            const ln = document.getElementById(area === 'input' ? 'inputLN' : 'outputLN');
+            ln.scrollTop = ta.scrollTop;
+        }
+
+        /* ─────────────────────────────────────────────
+           LIVE STATS
+        ───────────────────────────────────────────── */
+        function onInput() {
+            updateLN('input');
+            const v = document.getElementById('inputTA').value;
+            document.getElementById('statIL').textContent = v ? v.split('\n').length : 0;
+            document.getElementById('statIC').textContent = v.length;
+        }
+
+        /* ─────────────────────────────────────────────
+           TOAST
+        ───────────────────────────────────────────── */
+        let _tt;
+        function toast(msg, type = 'info') {
+            const el = document.getElementById('toast');
+            clearTimeout(_tt);
+            el.className = 'show ' + type;
+            el.textContent = msg;
+            _tt = setTimeout(() => { el.className = ''; }, 3400);
+        }
+
+        /* ─────────────────────────────────────────────
+           FILE UPLOAD
+        ───────────────────────────────────────────── */
+        document.getElementById('fileInput').addEventListener('change', e => {
+            const f = e.target.files[0]; if (!f) return;
+            const ext = f.name.split('.').pop().toLowerCase();
+            if (ext === 'xml') setMode('xml-to-csv');
+            else if (ext === 'csv') setMode('csv-to-xml');
+            const reader = new FileReader();
+            reader.onload = ev => {
+                document.getElementById('inputTA').value = ev.target.result;
+                onInput();
+                toast('📂 Loaded: ' + f.name, 'success');
+            };
+            reader.readAsText(f);
+            e.target.value = '';
+        });
+
+        /* ─────────────────────────────────────────────
+           ROBUST CSV PARSER (RFC-4180)
+        ───────────────────────────────────────────── */
+        function parseCSV(str, delim) {
+            const rows = [];
+            let row = [], cell = '', inQ = false, i = 0;
+            while (i < str.length) {
+                const c = str[i], n = str[i + 1];
+                if (inQ) {
+                    if (c === '"' && n === '"') { cell += '"'; i += 2; continue; }
+                    if (c === '"') { inQ = false; i++; continue; }
+                    cell += c; i++; continue;
+                }
+                if (c === '"') { inQ = true; i++; continue; }
+                if (c === delim) { row.push(cell); cell = ''; i++; continue; }
+                if (c === '\r' && n === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i += 2; continue; }
+                if (c === '\n' || c === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; i++; continue; }
+                cell += c; i++;
+            }
+            if (cell !== '' || row.length > 0) { row.push(cell); rows.push(row); }
+            return rows.filter(r => r.some(c => c.trim() !== ''));
+        }
+
+        /* ─────────────────────────────────────────────
+           FLATTEN NESTED XML → flat object
+        ───────────────────────────────────────────── */
+        function flattenEl(el, prefix) {
+            const out = {};
+            // attributes
+            Array.from(el.attributes).forEach(a => {
+                out[(prefix ? prefix + '.' : '') + '@' + a.name] = a.value;
+            });
+            const kids = Array.from(el.children);
+            if (kids.length === 0) {
+                if (prefix) out[prefix] = el.textContent.trim();
+            } else {
+                kids.forEach(child => {
+                    const key = (prefix ? prefix + '.' : '') + child.tagName;
+                    Object.assign(out, flattenEl(child, key));
+                });
+            }
+            return out;
+        }
+
+        /* ─────────────────────────────────────────────
+           CSV FIELD SERIALIZER
+        ───────────────────────────────────────────── */
+        function csvField(val, delim) {
+            const s = String(val == null ? '' : val);
+            if (s.includes('"') || s.includes(delim) || s.includes('\n') || s.includes('\r'))
+                return '"' + s.replace(/"/g, '""') + '"';
+            return s;
+        }
+
+        /* ─────────────────────────────────────────────
+           XML → CSV
+        ───────────────────────────────────────────── */
+        function doXmlToCsv(xmlStr) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(xmlStr.trim(), 'text/xml');
+            const err = doc.querySelector('parsererror');
+            if (err) {
+                const msg = err.textContent.replace(/\s+/g, ' ').trim().slice(0, 200);
+                throw new Error('Invalid XML: ' + msg);
+            }
+            const root = doc.documentElement;
+            const rawRecs = Array.from(root.children);
+            if (!rawRecs.length) throw new Error('No records found under <' + root.tagName + '>. Ensure XML has child elements.');
+
+            const delim = document.getElementById('delimSel').value;
+            const flat = rawRecs.map(r => flattenEl(r, ''));
+
+            // Ordered unique headers (preserve document order)
+            const headerSet = new Set();
+            flat.forEach(r => Object.keys(r).forEach(k => headerSet.add(k)));
+            const headers = Array.from(headerSet);
+
+            let csv = headers.map(h => csvField(h, delim)).join(delim) + '\n';
+            flat.forEach(row => {
+                csv += headers.map(h => csvField(row[h] !== undefined ? row[h] : '', delim)).join(delim) + '\n';
+            });
+
+            return { result: csv.trimEnd(), headers, flat, rowCount: flat.length };
+        }
+
+        /* ─────────────────────────────────────────────
+           CSV → XML
+        ───────────────────────────────────────────── */
+        function doCsvToXml(csvStr) {
+            const delim = document.getElementById('delimSel').value;
+            const tag = (document.getElementById('recordTagSel').value || 'record').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const rows = parseCSV(csvStr.trim(), delim);
+            if (rows.length < 2) throw new Error('CSV needs at least a header row and one data row.');
+
+            const headers = rows[0].map(h => h.trim());
+            const dataRows = rows.slice(1);
+
+            const safeTag = s => (s.replace(/^[^a-zA-Z_]/, '_').replace(/[^a-zA-Z0-9_.\-]/g, '_')) || 'field';
+            const escXML = s => String(s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+
+            const ind = '  ';
+            let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<root>\n';
+            dataRows.forEach(row => {
+                xml += ind + '<' + tag + '>\n';
+                headers.forEach((h, i) => {
+                    const field = safeTag(h);
+                    const val = i < row.length ? escXML(row[i]) : '';
+                    xml += ind + ind + '<' + field + '>' + val + '</' + field + '>\n';
+                });
+                xml += ind + '</' + tag + '>\n';
+            });
+            xml += '</root>';
+
+            // Build flat objects for preview
+            const flat = dataRows.map(row => {
+                const obj = {};
+                headers.forEach((h, i) => { obj[h] = i < row.length ? row[i] : ''; });
+                return obj;
+            });
+
+            return { result: xml, headers, flat, rowCount: dataRows.length };
+        }
+
+        /* ─────────────────────────────────────────────
+           TABLE PREVIEW
+        ───────────────────────────────────────────── */
+        function buildPreview(headers, flat) {
+            const MAX = 100;
+            const tbl = document.getElementById('previewTable');
+            tbl.innerHTML = '';
+
+            const thead = tbl.createTHead();
+            const htr = thead.insertRow();
+            headers.forEach(h => {
+                const th = document.createElement('th');
+                th.textContent = h;
+                htr.appendChild(th);
+            });
+
+            const tbody = tbl.createTBody();
+            const shown = flat.slice(0, MAX);
+            shown.forEach(row => {
+                const tr = tbody.insertRow();
+                headers.forEach(h => {
+                    const td = tr.insertCell();
+                    td.textContent = row[h] !== undefined ? row[h] : '';
+                });
+            });
+
+            document.getElementById('previewFoot').textContent =
+                'Showing ' + shown.length + ' of ' + flat.length + ' records · ' + headers.length + ' fields';
+            document.getElementById('previewSection').style.display = 'block';
+        }
+
+        /* ─────────────────────────────────────────────
+           MAIN CONVERT
+        ───────────────────────────────────────────── */
+        function convert() {
+            const input = document.getElementById('inputTA').value.trim();
+            if (!input) { toast('⚠️ Please paste or upload some data first.', 'error'); return; }
+
+            const btn = document.getElementById('cvtBtn');
+            btn.classList.add('spinning');
+
+            setTimeout(() => {
+                try {
+                    const { result, headers, flat, rowCount } = mode === 'xml-to-csv'
+                        ? doXmlToCsv(input) : doCsvToXml(input);
+
+                    document.getElementById('outputTA').value = result;
+                    updateLN('output');
+
+                    // Stats
+                    const outLines = result.split('\n').length;
+                    document.getElementById('statOL').textContent = outLines;
+                    document.getElementById('statRec').textContent = rowCount;
+                    document.getElementById('statFld').textContent = headers.length;
+                    ['chipOL', 'chipRec', 'chipFld'].forEach(id => {
+                        document.getElementById(id).style.display = 'flex';
+                    });
+
+                    buildPreview(headers, flat);
+
+                    const label = mode === 'xml-to-csv' ? 'XML → CSV' : 'CSV → XML';
+                    toast('✅ ' + label + ' done! ' + rowCount + ' records, ' + headers.length + ' fields.', 'success');
+
+                } catch (e) {
+                    toast('❌ ' + e.message, 'error');
+                }
+                btn.classList.remove('spinning');
+            }, 20);
+        }
+
+        /* ─────────────────────────────────────────────
+           HELPERS
+        ───────────────────────────────────────────── */
+        function clearInput() {
+            document.getElementById('inputTA').value = '';
+            onInput();
+        }
+
+        function clearAll() {
+            document.getElementById('inputTA').value = '';
+            document.getElementById('outputTA').value = '';
+            updateLN('input'); updateLN('output');
+            document.getElementById('statIL').textContent = 0;
+            document.getElementById('statIC').textContent = 0;
+            ['chipOL', 'chipRec', 'chipFld'].forEach(id => document.getElementById(id).style.display = 'none');
+            document.getElementById('previewSection').style.display = 'none';
+        }
+
+        async function copyOutput() {
+            const val = document.getElementById('outputTA').value;
+            if (!val) { toast('Nothing to copy yet.', 'error'); return; }
+            try {
+                await navigator.clipboard.writeText(val);
+                toast('📋 Copied to clipboard!', 'success');
+            } catch {
+                document.getElementById('outputTA').select();
+                document.execCommand('copy');
+                toast('📋 Copied!', 'success');
+            }
+        }
+
+        function downloadOutput() {
+            const val = document.getElementById('outputTA').value;
+            if (!val) { toast('Nothing to download yet.', 'error'); return; }
+            const ext = mode === 'xml-to-csv' ? 'csv' : 'xml';
+            const mime = mode === 'xml-to-csv' ? 'text/csv' : 'text/xml';
+            const blob = new Blob([val], { type: mime + ';charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = Object.assign(document.createElement('a'), { href: url, download: 'converted_data.' + ext });
+            document.body.appendChild(a); a.click();
+            document.body.removeChild(a); URL.revokeObjectURL(url);
+            toast('⬇️ Downloaded as converted_data.' + ext, 'success');
+        }
+
+        /* ─────────────────────────────────────────────
+           SAMPLE DATA
+        ───────────────────────────────────────────── */
+        const SAMPLES = {
+            'xml-to-csv': `<?xml version="1.0" encoding="UTF-8"?>
+<employees>
+  <employee id="E001">
+    <name>Alice Johnson</name>
+    <department>Engineering</department>
+    <salary>92000</salary>
+    <location>New York</location>
+    <email>alice@example.com</email>
+  </employee>
+  <employee id="E002">
+    <name>Bob Smith</name>
+    <department>Marketing</department>
+    <salary>78000</salary>
+    <location>San Francisco</location>
+    <email>bob@example.com</email>
+  </employee>
+  <employee id="E003">
+    <name>Carol White</name>
+    <department>Engineering</department>
+    <salary>105000</salary>
+    <location>Austin</location>
+    <email>carol@example.com</email>
+  </employee>
+  <employee id="E004">
+    <name>David Brown</name>
+    <department>Sales</department>
+    <salary>65000</salary>
+    <location>Chicago</location>
+    <email>david@example.com</email>
+  </employee>
+</employees>`,
+            'csv-to-xml': `name,department,salary,location,email
+Alice Johnson,Engineering,92000,New York,alice@example.com
+Bob Smith,Marketing,78000,San Francisco,bob@example.com
+Carol White,Engineering,105000,Austin,carol@example.com
+David Brown,Sales,65000,Chicago,david@example.com`
+        };
+
+        function loadSample() {
+            document.getElementById('inputTA').value = SAMPLES[mode];
+            onInput();
+            toast('📄 Sample loaded — hit Convert Now!', 'info');
+        }
+
+        /* ─────────────────────────────────────────────
+           FAQ
+        ───────────────────────────────────────────── */
+        function toggleFaq(el) {
+            el.parentElement.classList.toggle('open');
+        }
+
+        /* ─────────────────────────────────────────────
+           INIT
+        ───────────────────────────────────────────── */
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check URL param
+            const urlParams = new URLSearchParams(window.location.search);
+            const modeParam = urlParams.get('mode');
+            if (modeParam === 'csv-to-xml') {
+                setMode('csv-to-xml');
+            } else {
+                updateLN('input');
+                updateLN('output');
+            }
+        });
+    </script>
+</body>
+
+</html>

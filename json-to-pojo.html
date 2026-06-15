@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Free online JSON to POJO and POJO to JSON converter. Generate Java classes from JSON instantly. Clean, simple, and user-friendly interface.">
+    <meta name="keywords"
+        content="JSON to POJO, POJO to JSON, Java class generator, JSON converter, Java bean generator, online tool">
+    <meta name="author" content="DevTools Hub">
+    <meta property="og:title" content="JSON ↔ POJO Converter Tool - Generate Java Classes Online Free">
+    <meta property="og:description"
+        content="Convert JSON to Java POJO classes or vice-versa instantly. Free, private, browser-based.">
+    <meta property="og:type" content="website">
+    <title>JSON ↔ POJO Converter Tool - Generate Java Classes Online Free</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code&display=swap"
+        rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* Tool Specific Styles mapped to Global Theme */
+        :root {
+            --white: var(--color-bg-base);
+            --off: var(--color-bg-subtle);
+            --border: var(--color-border);
+            --border2: var(--color-border-focus);
+            --t1: var(--color-text-main);
+            --t2: var(--color-text-muted);
+            --t3: var(--color-text-muted);
+            --accent: var(--color-primary);
+            --accent-h: var(--color-primary-hover);
+            --accent-light: rgba(37, 99, 235, 0.1);
+            --success: var(--color-success);
+            --success-light: rgba(16, 185, 129, 0.1);
+            --danger: var(--color-danger);
+            --danger-light: rgba(239, 68, 68, 0.1);
+            --radius: var(--border-radius-md);
+            --shadow: var(--shadow-sm);
+        }
+
+        /* ─── TOOL SECTION ─── */
+        .tool-section {
+            background: var(--color-bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        /* Mode tabs */
+        .mode-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+        .mode-tab {
+            padding: 9px 22px; border-radius: 6px; border: 1px solid var(--border);
+            font-family: 'Inter', sans-serif; font-size: .88rem; font-weight: 600;
+            cursor: pointer; transition: all .16s; background: var(--off); color: var(--t2);
+        }
+        .mode-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .mode-tab:hover:not(.active) { background: var(--color-bg-hover); color: var(--accent); border-color: var(--accent); }
+
+        /* Options bar */
+        .options-bar {
+            background: var(--off); border: 1px solid var(--border);
+            border-radius: 8px; padding: 14px 18px;
+            display: flex; flex-wrap: wrap; gap: 14px 26px;
+            align-items: center; margin-bottom: 18px;
+        }
+        .opt-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .opt-label { font-size: .82rem; font-weight: 600; color: var(--t2); }
+        .opt-input {
+            font-family: 'Inter', sans-serif; font-size: .84rem;
+            padding: 7px 11px; border: 1px solid var(--border);
+            border-radius: 6px; background: var(--color-bg-base); color: var(--t1);
+            outline: none; transition: border-color .16s;
+        }
+        .opt-input:focus { border-color: var(--accent); }
+        .opt-input[type=text] { width: 145px; }
+        select.opt-input { cursor: pointer; }
+        .opt-check { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+        .opt-check input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+        .opt-check span { font-size: .82rem; color: var(--t2); }
+
+        /* Error banner */
+        .error-banner {
+            background: var(--danger-light); border: 1px solid var(--danger);
+            border-radius: 8px; padding: 11px 16px;
+            margin-bottom: 16px; font-size: .86rem; font-weight: 500;
+            color: var(--danger); display: none; align-items: center; gap: 10px;
+        }
+        .error-banner.show { display: flex; }
+
+        /* Editor wrapper */
+        .editor-wrapper {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 18px; margin-bottom: 18px; align-items: start;
+        }
+        @media (max-width: 968px) { .editor-wrapper { grid-template-columns: 1fr; } }
+
+        .editor-container {
+            border: 1px solid var(--border); border-radius: 8px;
+            overflow: hidden; background: var(--color-bg-surface);
+            display: flex; flex-direction: column; min-width: 0; /* Ensures grid stability */
+        }
+        .editor-container:focus-within {
+            border-color: var(--accent);
+        }
+
+        .editor-header {
+            background: var(--off); color: var(--t1);
+            padding: 11px 15px; font-weight: 600; font-size: .86rem;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border); flex-shrink: 0;
+        }
+        .header-left { display: flex; align-items: center; gap: 9px; }
+        .dot-group { display: flex; gap: 5px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-r { background: var(--danger); }
+        .dot-y { background: var(--warning); }
+        .dot-g { background: var(--success); }
+
+        .resize-controls { display: flex; gap: 6px; }
+        .resize-btn {
+            background: var(--color-bg-base); border: 1px solid var(--border);
+            color: var(--t2); width: 28px; height: 28px;
+            border-radius: 5px; cursor: pointer;
+            font-size: 16px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            transition: all .16s; line-height: 1; user-select: none;
+        }
+        .resize-btn:hover { background: var(--color-bg-hover); color: var(--accent); border-color: var(--accent); }
+
+        .editor-body {
+            display: flex;
+            height: 400px;    /* controlled by JS */
+            overflow: hidden; /* clip — no outer scrollbar */
+            flex-shrink: 0;
+        }
+
+        .line-numbers {
+            background: var(--off);
+            color: var(--t3);
+            padding: 12px 0 12px 10px;
+            text-align: right;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.65;
+            border-right: 1px solid var(--border);
+            min-width: 46px;
+            overflow: hidden;
+            user-select: none;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+        .line-numbers span { display: block; padding-right: 10px; padding-left: 4px; height: 21.45px; }
+
+        .editor-content { flex: 1; overflow: hidden; }
+
+        textarea.code-area {
+            display: block;
+            width: 100%; height: 100%;
+            padding: 12px 20px 12px 12px;
+            font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.65;
+            border: none; outline: none; resize: none;
+            background: transparent; color: var(--t1);
+            white-space: pre; overflow: auto;
+            tab-size: 2;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+        textarea.code-area::-webkit-scrollbar { width: 7px; height: 7px; }
+        textarea.code-area::-webkit-scrollbar-track { background: transparent; }
+        textarea.code-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        textarea.code-area::-webkit-scrollbar-thumb:hover { background: var(--t2); }
+        textarea.code-area::placeholder { color: var(--t3); opacity: 0.7; }
+
+        pre.code-output {
+            display: block;
+            width: 100%; height: 100%;
+            margin: 0;
+            padding: 12px 20px 12px 12px;
+            font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.65;
+            border: none; outline: none;
+            background: transparent; color: var(--t1);
+            white-space: pre; overflow: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+        pre.code-output::-webkit-scrollbar { width: 7px; height: 7px; }
+        pre.code-output::-webkit-scrollbar-track { background: transparent; }
+        pre.code-output::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        pre.code-output::-webkit-scrollbar-thumb:hover { background: var(--t2); }
+
+        .status-bar {
+            background: var(--off); border-top: 1px solid var(--border);
+            padding: 8px 15px; font-size: .75rem; color: var(--t3);
+            display: flex; align-items: center; gap: 15px; flex-shrink: 0;
+            font-weight: 500;
+        }
+        .status-item { display: flex; align-items: center; gap: 5px; }
+        .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--t3); }
+        .s-dot.ok  { background: var(--success); }
+        .s-dot.err { background: var(--danger); }
+
+        /* Controls */
+        .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .btn {
+            padding: 9px 18px; border: 1px solid transparent; border-radius: 6px;
+            font-family: 'Inter', sans-serif; font-size: .88rem; font-weight: 600;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+            transition: all .18s; white-space: nowrap;
+        }
+        .btn-primary  { background: var(--accent); color: #fff; }
+        .btn-primary:hover  { background: var(--accent-h); transform: translateY(-1px); }
+        .btn-success  { background: var(--success); color: #fff; }
+        .btn-success:hover  { opacity: .9; transform: translateY(-1px); }
+        .btn-info     { background: #0891b2; color: #fff; }
+        .btn-info:hover     { opacity: .9; transform: translateY(-1px); }
+        .btn-secondary{ background: var(--off); color: var(--t1); border-color: var(--border); }
+        .btn-secondary:hover{ background: var(--color-bg-hover); }
+        .btn-danger   { background: var(--danger); color: #fff; }
+        .btn-danger:hover   { opacity: .9; transform: translateY(-1px); }
+
+        .status-message {
+            padding: 11px 16px; border-radius: 8px; margin-top: 16px;
+            font-weight: 600; font-size: .88rem; display: none; align-items: center; gap: 8px;
+        }
+        .status-success{ background: var(--success-light); color: var(--success); border: 1px solid var(--success); display: flex; }
+        .status-error  { background: var(--danger-light);  color: var(--danger);  border: 1px solid var(--danger);  display: flex; }
+
+        /* Toast */
+        .notif {
+            position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+            padding: 11px 18px; border-radius: 8px;
+            font-size: .88rem; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: var(--shadow); transform: translateY(100px); opacity: 0;
+            transition: all .3s ease; pointer-events: none;
+            background: var(--color-bg-surface); color: var(--t1); border: 1px solid var(--border);
+        }
+        .notif.show    { transform: translateY(0); opacity: 1; }
+        .notif.success { background: var(--success-light); color: var(--success); border-color: var(--success); }
+        .notif.error   { background: var(--danger-light); color: var(--danger); border-color: var(--danger); }
+
+        /* ─── CONTENT SECTIONS ─── */
+        .content-section {
+            background: var(--color-bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin-bottom: 32px;
+            margin-right: 300px;
+        }
+        @media (max-width: 968px) {
+            .content-section { margin-right: 0; }
+        }
+
+        .content-section h2 { margin-bottom: 20px; color: var(--t1); font-size: 1.5rem; }
+        .content-section h3 { margin-top: 24px; margin-bottom: 12px; color: var(--t1); font-size: 1.2rem; }
+        .content-section p, .content-section li { color: var(--t2); margin-bottom: 8px; line-height: 1.6; }
+
+        /* Steps & Features */
+        .steps-grid, .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 16px;}
+        .step-card, .feat-card { background: var(--off); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+        .step-num { width: 30px; height: 30px; border-radius: 6px; flex-shrink: 0; background: var(--accent); color: #fff; font-weight: 700; font-size: .82rem; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;}
+        .step-card h3, .feat-card h3 { font-size: .95rem; font-weight: 700; margin: 0 0 6px; color: var(--t1); }
+        .step-card p, .feat-card p { font-size: .85rem; color: var(--t2); margin: 0; line-height: 1.5; }
+        .feat-icon { font-size: 1.6rem; margin-bottom: 10px; }
+
+        /* FAQ */
+        .faq-list { margin-top: 16px; }
+        .faq-item { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; background: var(--color-bg-surface); transition: border-color .25s;}
+        .faq-item:hover { border-color: var(--accent); }
+        .faq-question {
+            background: var(--off); padding: 16px; cursor: pointer; font-weight: 600; font-size: 1rem;
+            display: flex; justify-content: space-between; align-items: center;
+            color: var(--t1); border: none; width: 100%; text-align: left; transition: background .12s;
+        }
+        .faq-question:hover { background: var(--color-bg-hover); }
+        .faq-question::after { content: '+'; font-size: 1.3rem; flex-shrink: 0; color: var(--t2); font-weight: 400; }
+        .faq-question.active::after { content: '−'; }
+        .faq-answer {
+            padding: 0 16px; max-height: 0; overflow: hidden;
+            transition: all 0.3s ease; color: var(--t2); line-height: 1.7; font-size: .95rem;
+        }
+        .faq-answer.active { padding: 16px; max-height: 500px; border-top: 1px solid var(--border); }
+    </style>
+
+    <!-- Theme Script -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+        .app-layout {
+            margin-top: var(--header-height);
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            
+
+            <div class="brand">
+                <a href="index.html" class="brand-link" style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        
+
+        
+
+        <!-- MAIN -->
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>JSON ↔ POJO Converter</h1>
+                    <p class="subtitle">Convert JSON to Java POJO classes and POJO back to JSON — instantly, in your browser</p>
+                </div>
+            </div>
+
+            <!-- TOOL SECTION -->
+            <div class="tool-section" id="tool">
+
+                <!-- Mode Tabs -->
+                <div class="mode-tabs">
+                    <button class="mode-tab active" id="tab-j2p" onclick="setMode('json2pojo')">JSON → POJO</button>
+                    <button class="mode-tab"         id="tab-p2j" onclick="setMode('pojo2json')">POJO → JSON</button>
+                </div>
+
+                <!-- Options Bar (JSON→POJO only) -->
+                <div class="options-bar" id="optionsBar">
+                    <div class="opt-group">
+                        <label class="opt-label">Root Class</label>
+                        <input class="opt-input" type="text" id="rootClass" value="RootClass" />
+                    </div>
+                    <div class="opt-group">
+                        <label class="opt-label">Package</label>
+                        <input class="opt-input" type="text" id="packageName" value="com.example.model" />
+                    </div>
+                    <div class="opt-group">
+                        <label class="opt-label">Style</label>
+                        <select class="opt-input" id="style">
+                            <option value="standard">Standard POJO</option>
+                            <option value="lombok">Lombok @Data</option>
+                            <option value="record">Java Record</option>
+                            <option value="builder">Builder Pattern</option>
+                        </select>
+                    </div>
+                    <div class="opt-group">
+                        <label class="opt-check"><input type="checkbox" id="optGetSet" checked /><span>Getters/Setters</span></label>
+                        <label class="opt-check"><input type="checkbox" id="optConstructor" checked /><span>Constructor</span></label>
+                        <label class="opt-check"><input type="checkbox" id="optToString" checked /><span>toString()</span></label>
+                        <label class="opt-check"><input type="checkbox" id="optJackson" checked /><span>Jackson</span></label>
+                    </div>
+                </div>
+
+                <!-- Error banner -->
+                <div class="error-banner" id="errorBanner"><i class="ph ph-warning"></i> <span id="errorMsg">Invalid input</span></div>
+
+                <!-- Editors -->
+                <div class="editor-wrapper">
+
+                    <!-- LEFT: Input -->
+                    <div class="editor-container">
+                        <div class="editor-header">
+                            <div class="header-left">
+                                <div class="dot-group"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                                <span id="inputLabel">📥 JSON Input</span>
+                            </div>
+                            <div class="resize-controls">
+                                <button class="resize-btn" onclick="resizeEditors('decrease')" title="Decrease height">−</button>
+                                <button class="resize-btn" onclick="resizeEditors('increase')" title="Increase height">+</button>
+                            </div>
+                        </div>
+                        <div class="editor-body" id="editorBodyL">
+                            <div class="line-numbers" id="inputLineNums"><span>1</span></div>
+                            <div class="editor-content">
+                                <textarea class="code-area" id="inputArea" spellcheck="false" placeholder="Paste your input here…"></textarea>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-item"><div class="s-dot" id="inputDot"></div><span id="inputStatusTxt">Waiting for input…</span></div>
+                            <div class="status-item"><span id="inputLines">0 lines</span></div>
+                            <div class="status-item"><span id="inputChars">0 chars</span></div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Output -->
+                    <div class="editor-container">
+                        <div class="editor-header">
+                            <div class="header-left">
+                                <div class="dot-group"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+                                <span id="outputLabel">☕ Java POJO Output</span>
+                            </div>
+                            <div class="resize-controls">
+                                <button class="resize-btn" onclick="resizeEditors('decrease')" title="Decrease height">−</button>
+                                <button class="resize-btn" onclick="resizeEditors('increase')" title="Increase height">+</button>
+                            </div>
+                        </div>
+                        <div class="editor-body" id="editorBodyR">
+                            <div class="line-numbers" id="outputLineNums"><span>1</span></div>
+                            <div class="editor-content">
+                                <pre class="code-output" id="outputArea">// Your output will appear here…
+// Choose a mode and click Convert.</pre>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-item"><div class="s-dot" id="outputDot"></div><span id="outputStatusTxt">No output yet</span></div>
+                            <div class="status-item"><span id="outputClasses">—</span></div>
+                            <div class="status-item"><span id="outputFields">—</span></div>
+                        </div>
+                    </div>
+
+                </div><!-- /editor-wrapper -->
+
+                <!-- Controls -->
+                <div class="controls">
+                    <button class="btn btn-primary"   onclick="convert()"><i class="ph ph-arrows-clock-wise"></i> Convert</button>
+                    <button class="btn btn-info"       onclick="loadSample()"><i class="ph ph-file-text"></i> Load Sample</button>
+                    <button class="btn btn-secondary"  onclick="formatInput()"><i class="ph ph-magic-wand"></i> Format Input</button>
+                    <button class="btn btn-success"    onclick="copyOutput()"><i class="ph ph-copy"></i> Copy Output</button>
+                    <button class="btn btn-secondary"  onclick="downloadOutput()"><i class="ph ph-download-simple"></i> Download</button>
+                    <button class="btn btn-danger"     onclick="clearAll(false)"><i class="ph ph-trash"></i> Clear All</button>
+                </div>
+
+                <div id="statusMessage" class="status-message"></div>
+            </div>
+
+            <!-- HOW TO USE -->
+            <div class="content-section">
+                <h2>📖 How to Use the JSON ↔ POJO Converter</h2>
+                <div class="steps-grid">
+                    <div class="step-card"><div class="step-num">1</div><h3>Choose Mode</h3><p>Select "JSON → POJO" to generate Java classes from JSON, or "POJO → JSON" to extract a JSON object from a Java class.</p></div>
+                    <div class="step-card"><div class="step-num">2</div><h3>Paste Input</h3><p>Paste your JSON object/array or Java POJO class into the left input editor. Use "Load Sample" to try a live example.</p></div>
+                    <div class="step-card"><div class="step-num">3</div><h3>Configure Options</h3><p>Set the root class name, package, style (Standard, Lombok, Record, Builder), and toggle annotations as needed.</p></div>
+                    <div class="step-card"><div class="step-num">4</div><h3>Convert &amp; Copy</h3><p>Click Convert to generate output instantly. Copy to clipboard or download as a file ready to use in your IDE.</p></div>
+                </div>
+                <h3>Supported Features</h3>
+                <div class="features-grid">
+                    <div class="feat-card"><div class="feat-icon">🔄</div><h3>Bidirectional</h3><p>JSON → POJO and POJO → JSON with a single click.</p></div>
+                    <div class="feat-card"><div class="feat-icon">🏗️</div><h3>Nested Objects</h3><p>Auto-generates separate named classes for every nested JSON object.</p></div>
+                    <div class="feat-card"><div class="feat-icon">📦</div><h3>4 Code Styles</h3><p>Standard POJO, Lombok @Data, Java Record, and Builder pattern.</p></div>
+                    <div class="feat-card"><div class="feat-icon">🎯</div><h3>Type Inference</h3><p>Accurately maps JSON types to String, Integer, Long, Double, Boolean, List&lt;T&gt;.</p></div>
+                    <div class="feat-card"><div class="feat-icon">📝</div><h3>Line Numbers</h3><p>Vertical line numbering synced with scroll in both panels.</p></div>
+                    <div class="feat-card"><div class="feat-icon">📐</div><h3>Resizable Panels</h3><p>Both panels resize simultaneously via + / − buttons.</p></div>
+                    <div class="feat-card"><div class="feat-icon">🔒</div><h3>100% Private</h3><p>All processing in your browser. Zero server calls.</p></div>
+                    <div class="feat-card"><div class="feat-icon">⚡</div><h3>Instant Results</h3><p>Output is generated in milliseconds, no waiting.</p></div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="content-section">
+                <h2>❓ Frequently Asked Questions</h2>
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">What is a POJO in Java?</button>
+                        <div class="faq-answer">A POJO (Plain Old Java Object) is a simple Java class that doesn't extend or implement any special class. It holds private fields with public getters/setters, constructors, and optionally toString(). POJOs are the backbone of Java data models and DTOs.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">How does POJO → JSON work?</button>
+                        <div class="faq-answer">In POJO → JSON mode, the tool parses your Java class code, extracts all private field declarations, and constructs a representative JSON object with sensible default values for each field type. Nested classes are represented as empty objects.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">What Java types are inferred from JSON values?</button>
+                        <div class="faq-answer">String for JSON strings; Integer or Long for JSON integers (Long if > 2147483647); Double for decimals; Boolean for true/false; List&lt;T&gt; for arrays; a generated class for nested objects; and Object for null values.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">What is the difference between Standard, Lombok, Record, and Builder?</button>
+                        <div class="faq-answer">Standard generates traditional getters/setters manually. Lombok uses @Data/@AllArgsConstructor annotations to generate boilerplate at compile time. Java Record creates an immutable record class (Java 14+). Builder generates a fluent static inner Builder class for clean object construction.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">Does the tool support nested JSON objects?</button>
+                        <div class="faq-answer">Yes! Nested JSON objects are automatically converted into separate named Java classes. Each gets its own fields, getters/setters, and the parent class references them by type. Arrays of objects become List&lt;ClassName&gt;.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">What are @JsonProperty annotations?</button>
+                        <div class="faq-answer">@JsonProperty (from Jackson) maps Java camelCase field names back to the original JSON key (e.g., snake_case). Enable the Jackson checkbox to include them — ensuring Jackson serialization/deserialization works correctly even when names differ.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">Is my data safe and private?</button>
+                        <div class="faq-answer">Absolutely. This tool runs 100% in your browser using JavaScript. Your code never touches any server — it is never sent, stored, or logged anywhere. Fully safe for confidential and production code.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">How do I resize the editor boxes?</button>
+                        <div class="faq-answer">Both editors resize simultaneously. Click the + button in either panel header to increase height, or − to decrease it. Both panels always stay the same height so you can compare input and output side by side comfortably.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">Can I use this on mobile or tablet?</button>
+                        <div class="faq-answer">Yes! The layout is fully responsive. On smaller screens the two editor panels stack vertically for comfortable use on any device — phone, tablet, or laptop.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                            <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                            <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                            <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                            <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                            <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                            <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                            <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                            <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                            <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                            <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                            <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                            <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                            <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- TOAST -->
+    <div class="notif" id="notif"></div>
+
+    <script src="js/data.js"></script>
+
+    <script>
+
+        if (typeof toolsData !== 'undefined') {
+
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+
+            toolsData.length = 0;
+
+            toolsData.push(...converters);
+
+        }
+
+    </script>
+    <script src="js/json-to-pojo.js"></script>
+    <script src="js/script.js"></script>
+    
+    <script>
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+    </script>
+</body>
+
+</html>

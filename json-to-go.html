@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free online JSON to Go Struct Converter. Convert JSON to Go structs and Go structs back to JSON instantly. Supports nested objects, arrays, tags, and clean Go code generation.">
+    <meta name="keywords" content="JSON to Go, Go struct generator, JSON converter, Golang struct, JSON parser, Go code generator, Go struct to JSON">
+    <meta name="author" content="DevTools Hub">
+    <meta property="og:title" content="JSON to Go Struct Converter - Free Online Tool">
+    <meta property="og:description" content="Free online tool to convert JSON to Go structs and Go structs back to JSON instantly.">
+    <meta property="og:type" content="website">
+    <title>JSON ↔ Go Struct Converter - Free Online Tool</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Project CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* Tool Specific Styles mapped to Global Theme */
+        :root {
+            --white: var(--color-bg-base);
+            --off: var(--color-bg-subtle);
+            --border: var(--color-border);
+            --border2: var(--color-border-focus);
+            --t1: var(--color-text-main);
+            --t2: var(--color-text-muted);
+            --t3: var(--color-text-muted);
+            --accent: var(--color-primary);
+            --accent-h: var(--color-primary-hover);
+            --accent-light: rgba(37, 99, 235, 0.1);
+            --success: var(--color-success);
+            --success-light: rgba(16, 185, 129, 0.1);
+            --danger: var(--color-danger);
+            --danger-light: rgba(239, 68, 68, 0.1);
+            --orange: #ea580c;
+            --orange-bg: #fff7ed;
+            --radius: var(--border-radius-md);
+            --shadow: var(--shadow-sm);
+        }
+
+        /* ─── TOOL SECTION ─── */
+        .tool-section {
+            background: var(--color-bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        /* Mode tabs */
+        .mode-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+        .mode-tab {
+            padding: 9px 22px; border-radius: 6px; border: 1px solid var(--border);
+            font-family: 'Inter', sans-serif; font-size: .88rem; font-weight: 600;
+            cursor: pointer; transition: all .16s; background: var(--off); color: var(--t2);
+            display: flex; align-items: center; gap: 6px;
+        }
+        .mode-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .mode-tab:hover:not(.active) { background: var(--color-bg-hover); color: var(--accent); border-color: var(--accent); }
+
+        /* Options bar */
+        .options-bar {
+            background: var(--off); border: 1px solid var(--border);
+            border-radius: 8px; padding: 14px 18px;
+            display: flex; flex-wrap: wrap; gap: 14px 26px;
+            align-items: center; margin-bottom: 18px;
+        }
+        .opt-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .opt-label { font-size: .82rem; font-weight: 600; color: var(--t2); }
+        .opt-input {
+            font-family: 'Inter', sans-serif; font-size: .84rem;
+            padding: 7px 11px; border: 1px solid var(--border);
+            border-radius: 6px; background: var(--color-bg-base); color: var(--t1);
+            outline: none; transition: border-color .16s;
+            max-width: 140px;
+        }
+        .opt-input:focus { border-color: var(--accent); }
+        select.opt-input { cursor: pointer; }
+
+        .toggle-btn {
+            display: flex; align-items: center; gap: 5px;
+            background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+            padding: 5px 11px; font-size: 12px; font-weight: 500; color: var(--t2);
+            cursor: pointer; transition: all .15s; font-family: var(--font-sans); white-space: nowrap;
+        }
+        .toggle-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+        .toggle-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+        .opt-divider { width: 1px; height: 22px; background: var(--border); flex-shrink: 0; margin-left: auto; }
+
+        /* Editor wrapper */
+        .editor-wrapper {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 18px; margin-bottom: 18px; align-items: start;
+        }
+        @media (max-width: 968px) { .editor-wrapper { grid-template-columns: 1fr; } }
+
+        .editor-container {
+            border: 1px solid var(--border); border-radius: 8px;
+            overflow: hidden; background: var(--color-bg-surface);
+            display: flex; flex-direction: column; min-width: 0; /* Ensures grid stability */
+        }
+        .editor-container:focus-within {
+            border-color: var(--accent);
+        }
+
+        .editor-header {
+            background: var(--off); color: var(--t1);
+            padding: 11px 15px; font-weight: 600; font-size: .86rem;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border); flex-shrink: 0;
+            gap: 8px;
+        }
+        .header-left { display: flex; align-items: center; gap: 9px; }
+        
+        .lang-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: .4px; }
+        .badge-json { background: #fef3c7; color: #92400e; }
+        .badge-go   { background: #e0f2fe; color: #0369a1; }
+
+        .resize-controls { display: flex; gap: 6px; }
+        .resize-btn {
+            background: var(--color-bg-base); border: 1px solid var(--border);
+            color: var(--t2); width: 28px; height: 28px;
+            border-radius: 5px; cursor: pointer;
+            font-size: 16px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            transition: all .16s; line-height: 1; user-select: none;
+        }
+        .resize-btn:hover { background: var(--color-bg-hover); color: var(--accent); border-color: var(--accent); }
+
+        .editor-body {
+            display: flex;
+            height: 400px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .line-numbers {
+            background: var(--off); color: var(--t3);
+            padding: 12px 0 12px 10px; text-align: right;
+            font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.65;
+            border-right: 1px solid var(--border);
+            min-width: 46px; overflow: hidden; user-select: none; pointer-events: none; flex-shrink: 0;
+        }
+        .line-numbers span { display: block; padding-right: 10px; padding-left: 4px; height: 21.45px; }
+
+        .editor-content { flex: 1; overflow: hidden; }
+
+        textarea.code-area {
+            display: block; width: 100%; height: 100%;
+            padding: 12px 20px 12px 12px;
+            font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.65;
+            border: none; outline: none; resize: none;
+            background: transparent; color: var(--t1);
+            white-space: pre; overflow: auto; tab-size: 2;
+            scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+        }
+        textarea.code-area::-webkit-scrollbar { width: 7px; height: 7px; }
+        textarea.code-area::-webkit-scrollbar-track { background: transparent; }
+        textarea.code-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        textarea.code-area::-webkit-scrollbar-thumb:hover { background: var(--t2); }
+        textarea.code-area::placeholder { color: var(--t3); opacity: 0.7; }
+
+        div.code-output {
+            display: block; width: 100%; height: 100%;
+            margin: 0; padding: 12px 20px 12px 12px;
+            font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.65;
+            border: none; outline: none;
+            background: transparent; color: var(--t1);
+            white-space: pre; overflow: auto;
+            scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+        }
+        div.code-output::-webkit-scrollbar { width: 7px; height: 7px; }
+        div.code-output::-webkit-scrollbar-track { background: transparent; }
+        div.code-output::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        div.code-output::-webkit-scrollbar-thumb:hover { background: var(--t2); }
+
+        /* Syntax Highlight Colors mapped from user snippet */
+        .kw  { color: #1d4ed8; font-weight: 600; }
+        .ty  { color: #7c3aed; }
+        .st  { color: #059669; }
+        .nm  { color: #c2410c; }
+        .cm  { color: #9ca3af; font-style: italic; }
+        .at  { color: #c2410c; }
+        .nb  { color: #0891b2; }   /* JSON key */
+        .nv  { color: #059669; }   /* JSON string value */
+        .nn  { color: #2563eb; }   /* JSON number/bool/null */
+
+
+        .status-bar {
+            background: var(--off); border-top: 1px solid var(--border);
+            padding: 8px 15px; font-size: .75rem; color: var(--t3);
+            display: flex; align-items: center; gap: 15px; flex-shrink: 0;
+            font-weight: 500; justify-content: space-between;
+        }
+        .status-left { display: flex; align-items: center; gap: 15px; }
+        .status-item { display: flex; align-items: center; gap: 5px; }
+        .s-info { font-size: 0.7rem; color: var(--t3); }
+
+        .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--t3); }
+        .s-dot.ok  { background: var(--success); }
+        .s-dot.err { background: var(--danger); }
+        .s-txt { color: var(--t2); }
+        .s-txt.ok { color: var(--success); }
+        .s-txt.err { color: var(--danger); }
+
+        /* Controls */
+        .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .btn {
+            padding: 9px 18px; border: 1px solid transparent; border-radius: 6px;
+            font-family: 'Inter', sans-serif; font-size: .88rem; font-weight: 600;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+            transition: all .18s; white-space: nowrap;
+        }
+        .btn-primary  { background: var(--accent); color: #fff; }
+        .btn-primary:hover  { background: var(--accent-h); transform: translateY(-1px); }
+        .btn-success  { background: var(--success); color: #fff; }
+        .btn-success:hover  { opacity: .9; transform: translateY(-1px); }
+        .btn-secondary{ background: var(--off); color: var(--t1); border-color: var(--border); }
+        .btn-secondary:hover{ background: var(--color-bg-hover); }
+        .btn-orange   { background: var(--orange-bg); color: var(--orange); border-color: #fed7aa; }
+        .btn-orange:hover { background: #fed7aa; transform: translateY(-1px); }
+
+        .status-message {
+            padding: 11px 16px; border-radius: 8px; margin-top: 16px;
+            font-weight: 600; font-size: .88rem; display: none; align-items: center; gap: 8px;
+        }
+        .status-success{ background: var(--success-light); color: var(--success); border: 1px solid var(--success); display: block; }
+        .status-error  { background: var(--danger-light);  color: var(--danger);  border: 1px solid var(--danger);  display: block; }
+
+        /* Toast */
+        .notif {
+            position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+            padding: 11px 18px; border-radius: 8px;
+            font-size: .88rem; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+            box-shadow: var(--shadow); transform: translateY(100px); opacity: 0;
+            transition: all .3s ease; pointer-events: none;
+            background: var(--color-bg-surface); color: var(--t1); border: 1px solid var(--border);
+        }
+        .notif.show    { transform: translateY(0); opacity: 1; }
+        .notif.success { background: var(--success-light); color: var(--success); border-color: var(--success); }
+        .notif.error   { background: var(--danger-light); color: var(--danger); border-color: var(--danger); }
+
+        /* ─── CONTENT SECTIONS ─── */
+        .content-section {
+            background: var(--color-bg-surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 32px; margin-bottom: 32px;
+            margin-right: 300px;
+        }
+        @media (max-width: 968px) { .content-section { margin-right: 0; } }
+
+        .content-section h2 { margin-bottom: 20px; color: var(--t1); font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+        .sec-icon { width: 30px; height: 30px; background: var(--accent-light); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--accent); }
+        .content-section h3 { margin-top: 24px; margin-bottom: 12px; color: var(--t1); font-size: 1.2rem; }
+        .content-section p, .content-section li { color: var(--t2); margin-bottom: 8px; line-height: 1.6; }
+
+        /* Steps & Features */
+        .steps-grid, .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 16px;}
+        .step-card, .feat-card { background: var(--off); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+        .step-num { width: 30px; height: 30px; border-radius: 6px; flex-shrink: 0; background: var(--accent); color: #fff; font-weight: 700; font-size: .82rem; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;}
+        .step-card h3, .feat-card h3 { font-size: .95rem; font-weight: 700; margin: 0 0 6px; color: var(--t1); }
+        .step-card p, .feat-card p { font-size: .85rem; color: var(--t2); margin: 0; line-height: 1.5; }
+        .step-card code { font-family: var(--font-mono); font-size: .8rem; background: var(--border); padding: 1px 4px; border-radius: 3px; color: var(--accent); }
+
+        /* FAQ */
+        .faq-list { margin-top: 16px; }
+        .faq-item { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; background: var(--color-bg-surface); transition: border-color .25s;}
+        .faq-item:hover { border-color: var(--accent); }
+        .faq-question {
+            background: var(--off); padding: 16px; cursor: pointer; font-weight: 600; font-size: 1rem;
+            display: flex; justify-content: space-between; align-items: center;
+            color: var(--t1); border: none; width: 100%; text-align: left; transition: background .12s;
+        }
+        .faq-question:hover { background: var(--color-bg-hover); }
+        .faq-question::after { content: '+'; font-size: 1.3rem; flex-shrink: 0; color: var(--t2); font-weight: 400; }
+        .faq-item.active .faq-question::after { content: '−'; }
+        .faq-answer {
+            padding: 0 16px; max-height: 0; overflow: hidden;
+            transition: all 0.3s ease; color: var(--t2); line-height: 1.7; font-size: .95rem;
+        }
+        .faq-answer.active { padding: 16px; max-height: 500px; border-top: 1px solid var(--border); }
+        .faq-answer code { font-family: var(--font-mono); font-size: .85rem; background: var(--off); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; color: var(--accent); }
+    </style>
+
+    <!-- Theme Script -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+        .app-layout {
+            margin-top: var(--header-height);
+        }
+    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            
+
+            <div class="brand">
+                <a href="index.html" class="brand-link" style="text-decoration: none; display: flex; align-items: center; color: inherit; gap: 10px;">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-code-block"></i>
+                    </div>
+                    <span class="logo-text">DevTools<span class="accent">Hub</span></span>
+                </a>
+            </div>
+
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search tools (Press '/') to focus..." id="global-search">
+                <div class="shortcut-hint">/</div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="icon-btn" aria-label="Toggle Theme" id="theme-toggle">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-signin">Sign In</a>
+                    <a href="register.html" class="btn-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        
+
+        
+
+        <!-- MAIN -->
+        <main class="main-content">
+            <div class="content-header">
+                <div>
+                    <h1>JSON ↔ Go Struct Converter</h1>
+                    <p class="subtitle">Convert JSON to Go structs and Go structs back to JSON — instantly, in your browser.</p>
+                </div>
+            </div>
+
+            <!-- TOOL SECTION -->
+            <div class="tool-section" id="tool">
+
+                <!-- Mode Tabs -->
+                <div class="mode-tabs">
+                    <button class="mode-tab active" id="tab-j2g" onclick="setMode('j2g')">
+                        <i class="ph ph-file-code"></i> JSON → Go Struct
+                    </button>
+                    <button class="mode-tab"        id="tab-g2j" onclick="setMode('g2j')">
+                        <i class="ph ph-brackets-curly"></i> Go Struct → JSON
+                    </button>
+                </div>
+
+                <!-- ══ OPTIONS: JSON → GO ══ -->
+                <div class="options-bar" id="optJ2G">
+                    <div class="opt-group">
+                        <span class="opt-label">Struct Name:</span>
+                        <input class="opt-input" id="structName" type="text" value="Root" maxlength="40" placeholder="MyStruct" oninput="autoConvert()">
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group">
+                        <span class="opt-label">Tags:</span>
+                        <div class="toggle-group" style="display:flex;">
+                            <button class="toggle-btn active" data-tag="json" onclick="toggleTag(this)">json</button>
+                            <button class="toggle-btn" data-tag="yaml" onclick="toggleTag(this)">yaml</button>
+                            <button class="toggle-btn" data-tag="db" onclick="toggleTag(this)">db</button>
+                            <button class="toggle-btn" data-tag="bson" onclick="toggleTag(this)">bson</button>
+                        </div>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group">
+                        <span class="opt-label">Style:</span>
+                        <div class="toggle-group" style="display:flex;">
+                            <button class="toggle-btn active" id="optOmit" onclick="toggleOpt('omitempty',this)">omitempty</button>
+                            <button class="toggle-btn" id="optPtr" onclick="toggleOpt('pointers',this)">pointers</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ OPTIONS: GO → JSON ══ -->
+                <div class="options-bar" id="optG2J" style="display:none;">
+                    <div class="opt-group">
+                        <span class="opt-label">Root Struct:</span>
+                        <select class="opt-input" id="g2jRoot" onchange="autoConvert()">
+                            <option value="">Auto (first)</option>
+                        </select>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group">
+                        <span class="opt-label">Output:</span>
+                        <div class="toggle-group" style="display:flex;">
+                            <button class="toggle-btn active" id="optPretty" onclick="toggleG2JOpt('pretty',this)">Pretty</button>
+                            <button class="toggle-btn" id="optCompact" onclick="toggleG2JOpt('compact',this)">Compact</button>
+                        </div>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group">
+                        <span class="opt-label">Values:</span>
+                        <div class="toggle-group" style="display:flex;">
+                            <button class="toggle-btn active" id="optZero" onclick="toggleG2JOpt('zeros',this)">Zero Values</button>
+                            <button class="toggle-btn active" id="optSample" onclick="toggleG2JOpt('sample',this)">Sample Data</button>
+                        </div>
+                    </div>
+                    <div class="opt-divider"></div>
+                    <div class="opt-group">
+                        <span class="opt-label">Indent:</span>
+                        <select class="opt-input" id="g2jIndent" onchange="autoConvert()">
+                            <option value="2">2 spaces</option>
+                            <option value="4">4 spaces</option>
+                            <option value="tab">Tab</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Editors -->
+                <div class="editor-wrapper">
+
+                    <!-- INPUT -->
+                    <div class="editor-container">
+                        <div class="editor-header">
+                            <div class="header-left">
+                                <span class="lang-badge badge-json" id="inBadge">JSON</span>
+                                <span id="inputLabel">📥 JSON Input</span>
+                            </div>
+                            <div class="resize-controls" style="display: flex; gap: 5px;">
+                                <button class="resize-btn" onclick="resizeEditors('decrease')" title="Decrease height">−</button>
+                                <span class="size-label" id="sizeLabel" style="font-size: 11px; color: var(--t2); line-height: 28px; width: 34px; text-align: center;">400px</span>
+                                <button class="resize-btn" onclick="resizeEditors('increase')" title="Increase height">+</button>
+                                <button class="resize-btn" onclick="clearInput()" title="Clear Input" style="font-size: 14px;">
+                                    <i class="ph ph-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="editor-body" id="editorBodyL">
+                            <div class="line-numbers" id="inputLineNums"></div>
+                            <div class="editor-content">
+                                <textarea class="code-area" id="inputArea"
+                                    placeholder="Paste your JSON here…"
+                                    spellcheck="false"
+                                    oninput="onInput()"
+                                    onkeydown="handleTab(event)"></textarea>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-left">
+                                <div class="status-item"><span class="s-dot" id="inputDot"></span><span class="s-txt" id="inputStatusTxt">Waiting for input…</span></div>
+                            </div>
+                            <div class="status-item">
+                                <span class="s-info" id="inputLines">0 lines</span>
+                                <span class="s-info" style="margin-left:5px" id="inputChars">0 chars</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- OUTPUT -->
+                    <div class="editor-container">
+                        <div class="editor-header">
+                            <div class="header-left">
+                                <span class="lang-badge badge-go" id="outBadge">Go</span>
+                                <span id="outputLabel">☕ Go Struct Output</span>
+                            </div>
+                            <div class="resize-controls">
+                                <button class="resize-btn" onclick="copyOutput()" title="Copy output" style="font-size: 14px;">
+                                    <i class="ph ph-copy"></i>
+                                </button>
+                                <button class="resize-btn" onclick="downloadOutput()" title="Download file" style="font-size: 14px;">
+                                    <i class="ph ph-download-simple"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="editor-body" id="editorBodyR">
+                            <div class="line-numbers" id="outputLineNums"></div>
+                            <div class="editor-content">
+                                <div class="code-output" id="outputArea"><span class="output-placeholder">// Output will appear here after conversion…</span></div>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-left">
+                                <div class="status-item"><span class="s-dot" id="outputDot"></span><span class="s-txt" id="outputStatusTxt">Ready</span></div>
+                            </div>
+                            <div class="status-item">
+                                <span class="s-info" id="outputLines">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /editor-wrapper -->
+
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="convertNow()">
+                        <i class="ph ph-arrows-clock-wise"></i> <span id="convertLabel">Convert to Go Struct</span>
+                    </button>
+                    <button class="btn btn-orange" onclick="loadSample()">
+                        <i class="ph ph-lightning"></i> Load Sample
+                    </button>
+                    <button class="btn btn-secondary" onclick="fmtInput()">
+                         <i class="ph ph-magic-wand"></i> <span id="fmtBtnText">Format JSON</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="copyOutput()">
+                         <i class="ph ph-copy"></i> Copy Output
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearAll()">
+                        <i class="ph ph-trash"></i> Clear All
+                    </button>
+                </div>
+
+                <div id="statusMessage" class="status-message"></div>
+            </div>
+
+            <!-- HOW TO USE -->
+            <div class="content-section" id="how-to-use">
+                <h2>
+                    <span class="sec-icon"><i class="ph-bold ph-info"></i></span>
+                    How to Use This Tool
+                </h2>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-num">1</div>
+                        <h3>Choose Mode</h3>
+                        <p>Select <strong>JSON → Go Struct</strong> or <strong>Go Struct → JSON</strong> using the tabs at the top.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">2</div>
+                        <h3>Paste or Load Sample</h3>
+                        <p>Paste your JSON or Go struct into the left editor, or click <strong>Load Sample</strong> to start with an example.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">3</div>
+                        <h3>Configure Options</h3>
+                        <p>For JSON→Go: set struct name, tags (<code>json</code>, <code>yaml</code>, <code>db</code>, <code>bson</code>) and <code>omitempty</code> / <code>pointers</code>. For Go→JSON: pick root struct, indent size, and value style.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">4</div>
+                        <h3>Auto Convert</h3>
+                        <p>Output updates automatically as you type. You can also click <strong>Convert</strong> to trigger it manually.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">5</div>
+                        <h3>Resize Editors</h3>
+                        <p>Use the <strong>+</strong> and <strong>−</strong> buttons in the editor header. Both panels resize simultaneously.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">6</div>
+                        <h3>Copy or Download</h3>
+                        <p>Use <strong>Copy Output</strong> or the download icon to save the result as a <code>.go</code> or <code>.json</code> file.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="content-section" id="faq">
+                <h2>
+                    <span class="sec-icon"><i class="ph-bold ph-question"></i></span>
+                    Frequently Asked Questions
+                </h2>
+
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">What is a Go struct and why generate one from JSON?</button>
+                        <div class="faq-answer">A Go struct is a composite type that groups named fields. When working with JSON APIs in Go, <code>encoding/json</code> needs a matching struct to marshal and unmarshal data automatically. Writing these by hand is error-prone — this tool generates them instantly.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">Does this tool support nested objects and arrays?</button>
+                        <div class="faq-answer">Yes. Nested JSON objects become separate named structs. Arrays of objects produce <code>[]StructName</code> slice types. Primitive arrays become <code>[]string</code>, <code>[]int64</code> etc. Null values fall back to <code>interface{}</code>.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">What does "omitempty" do?</button>
+                        <div class="faq-answer">Enabling <code>omitempty</code> appends the directive to every tag, e.g. <code>json:"name,omitempty"</code>. The JSON encoder skips fields whose values are zero (empty string, 0, false, nil) when marshalling to JSON.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">What does "pointers" mode do?</button>
+                        <div class="faq-answer">Pointers mode generates <code>*string</code>, <code>*int64</code>, etc. instead of value types. This lets you distinguish between a field that was absent in the JSON versus one explicitly set to a zero value, since pointers can be <code>nil</code>.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">How does Go Struct → JSON work?</button>
+                        <div class="faq-answer">The tool parses all <code>type Name struct { ... }</code> definitions in your input. It reads each field's name, type, and <code>json</code> tag to determine the output key. Nested struct references are resolved recursively. Slice fields produce JSON arrays. You can select which struct is the root and control indentation and sample data via the options bar.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">What are "Zero Values" and "Sample Data" options?</button>
+                        <div class="faq-answer"><strong>Zero Values</strong> fills fields with Go's zero values: strings → <code>""</code>, ints → <code>0</code>, bools → <code>false</code>. <strong>Sample Data</strong> fills fields with realistic placeholder values instead, making it easier to see how a real API response might look. Both can be active at once.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">Can I add multiple struct tags at the same time?</button>
+                        <div class="faq-answer">Yes. Toggle any combination of <code>json</code>, <code>yaml</code>, <code>db</code>, and <code>bson</code>. All active tags appear on every field: <code>`json:"name" yaml:"name" db:"name"`</code>. At least one tag must remain selected.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">How are JSON keys converted to Go field names?</button>
+                        <div class="faq-answer">Keys are converted to PascalCase — <code>first_name</code>, <code>firstName</code>, and <code>first-name</code> all become <code>FirstName</code>. The original key is always preserved in the struct tag to ensure correct JSON marshaling.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFAQ(this)">Is my data sent to any server?</button>
+                        <div class="faq-answer">No. All conversion logic runs entirely in your browser with JavaScript. Your code never leaves your device, making this tool safe for confidential or proprietary data.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="app-footer" style="flex-direction: column; gap: 32px; padding: 32px 0; border-top: 1px solid var(--color-border); margin-top: 64px;">
+                <div class="footer-tools-nav">
+                    <h4 style="margin-bottom: 16px; font-weight: 600; color: var(--color-text-main); font-size: 1rem;">Code Converters</h4>
+                    <div class="footer-tools-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+                        <a href="json-to-yaml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to YAML</a>
+                            <a href="json-to-xml.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to XML</a>
+                            <a href="json-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to CSV</a>
+                            <a href="html-to-markdown.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to Markdown</a>
+                            <a href="xml-to-csv.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">XML to CSV</a>
+                            <a href="json-to-ts.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to TypeScript</a>
+                            <a href="sql-to-mongo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">SQL to MongoDB</a>
+                            <a href="css-to-scss-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">CSS to SCSS</a>
+                            <a href="html-to-jsx-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">HTML to JSX</a>
+                            <a href="json-to-pojo.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to POJO</a>
+                            <a href="json-to-csharp.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to C# Class</a>
+                            <a href="json-to-go.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Go Struct</a>
+                            <a href="json-to-swift.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">JSON to Swift Model</a>
+                            <a href="case-converter.html" style="font-size: 0.85rem; color: var(--color-text-muted); transition: color var(--transition-fast); text-decoration: none;">Case Converter</a>
+                    </div>
+                </div>
+                <div class="footer-bottom" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 20px; flex-wrap: wrap; gap: 16px; width: 100%;">
+                    <div class="footer-links" style="display: flex; gap: 24px;">
+                        <a href="privacy.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Privacy Policy</a>
+                        <a href="terms.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Terms of Service</a>
+                        <a href="support.html" style="color: var(--color-text-muted); font-size: 0.9rem;">Support</a>
+                    </div>
+                    <div class="footer-copy" style="color: var(--color-text-faint); font-size: 0.9rem;">
+                        &copy; 2026 DevToolsHub. Crafted for developers.
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- TOAST -->
+    <div class="notif" id="notif"></div>
+
+    <script src="js/data.js"></script>
+
+    <script>
+
+        if (typeof toolsData !== 'undefined') {
+
+            const converters = toolsData.filter(t => t.category === "Code Converters");
+
+            toolsData.length = 0;
+
+            toolsData.push(...converters);
+
+        }
+
+    </script>
+    <script src="js/json-to-go.js"></script>
+    <script src="js/script.js"></script>
+    
+    <script>
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+    </script>
+</body>
+
+</html>
